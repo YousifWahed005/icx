@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accommodation & Cost | AIESEC in Suez</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;1,14..32,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      *, *::before, *::after { cursor: none !important; }
+      #custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 36px;
+        height: 36px;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition: transform 0.12s ease, opacity 0.2s ease;
+        will-change: transform;
+      }
+      #custom-cursor img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 50%;
+        filter: drop-shadow(0 2px 6px rgba(68,82,229,0.35));
+      }
+      #custom-cursor.clicking { transform: translate(-50%, -50%) scale(0.82); }
+      #custom-cursor.hovering { transform: translate(-50%, -50%) scale(1.22); }
+    </style>
+  </head>
+  <body>
+    <div id="custom-cursor">
+      <img src="figma-assets/cursor-logo.png" alt="" />
+    </div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html" aria-label="AIESEC in Suez home">
+          <img src="figma-assets/logo-header.png" alt="AIESEC in Suez" />
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html#about">About Us</a>
+          <a href="opps.html">Opportunities</a>
+          <a href="index.html#steps">How It Works</a>
+          <a class="is-active" href="accommodation.html">Accommodation &amp; Cost</a>
+          <a href="index.html#attraction">Attraction</a>
+          <a href="index.html#contact">Contact Us</a>
+        </nav>
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" aria-label="Toggle theme">
+            <span>☀</span>
+            <span class="toggle-track"><span></span></span>
+            <span>☾</span>
+          </button>
+          <a class="button button-primary button-small" href="opps.html">Apply Now <span>→</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="accommodation-page">
+      <section class="accommodation-hero">
+        <a class="back-link" href="index.html">← Back to home</a>
+        <div class="accommodation-hero-grid">
+          <a class="booklet-preview" href="https://drive.google.com/file/d/1vQ5r_-zMvPGLbETWmpyX-gP3OICgQ2Ad/view?usp=share_link" target="_blank" rel="noopener noreferrer" aria-label="Open accommodation booklet on Google Drive">
+            <img src="figma-assets/AIESEC ACC.png" alt="AIESEC in Suez accommodation cover" />
+          </a>
+          <div class="accommodation-hero-copy">
+            <p class="section-kicker">AIESEC in Suez</p>
+            <h1>Accommodation &amp; Cost</h1>
+            <p>Everything you need to know before choosing accommodation in Suez: rules, fees, utilities, samples and contacts.</p>
+            <div class="accommodation-actions">
+              <a class="button button-primary" href="https://drive.google.com/file/d/1vQ5r_-zMvPGLbETWmpyX-gP3OICgQ2Ad/view?usp=share_link" target="_blank" rel="noopener noreferrer">Open Drive Booklet <span>→</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="accommodation-details" id="accommodation-details">
+        <article class="info-panel important">
+          <p class="panel-kicker">Important Note</p>
+          <h2>Before arrival</h2>
+          <ul>
+            <li>Airport pickup to the hostel by an AIESECer with a private car is charged around 45-50 USD, depending on the car that picks you up through the pickup form.</li>
+            <li>Accommodation can be a hostel, flat or host family.</li>
+            <li>All prices shown below are in US dollars.</li>
+            <li>Light or water may go out sometimes and return after around an hour or two.</li>
+            <li>A bed might be added to your room when there is no capacity in the accommodation. This can happen for a couple of days during rush times.</li>
+          </ul>
+        </article>
+
+        <article class="info-panel">
+          <p class="panel-kicker">Extra Notes</p>
+          <h2>Responsibility and duration</h2>
+          <ul>
+            <li>AIESEC in Suez provides one accommodation option. If an EP chooses another option, they are responsible for it, and AIESEC is not responsible beyond providing a decent option through the official channel.</li>
+            <li>No refund is available for money already paid.</li>
+            <li>GV accommodation covers 30-45 days depending on project duration. Extra nights are not covered by AIESEC.</li>
+            <li>GT project accommodation can be renewed for the same price every 45 days.</li>
+          </ul>
+        </article>
+
+        <article class="info-panel rules">
+          <p class="panel-kicker">Accommodation Rules</p>
+          <h2>House rules</h2>
+          <ul>
+            <li>All fees are non-refundable and must be paid in advance.</li>
+            <li>No smoking in the rooms.</li>
+            <li>No drugs or alcohol allowed in the accommodation.</li>
+            <li>No physical or sexual interactions inside the accommodation.</li>
+            <li>Clean what you use: toilets, kitchen, dishes and shared spaces.</li>
+            <li>Broken items or damage to the apartment must be compensated by the responsible person.</li>
+            <li>Visits are not allowed inside rooms.</li>
+          </ul>
+          <p class="warning-note">If these rules are broken, the first time is a warning. The second time, the person will be removed from the accommodation.</p>
+        </article>
+
+        <article class="info-panel cost">
+          <p class="panel-kicker">Fees</p>
+          <h2>Accommodation cost</h2>
+          <div class="cost-grid">
+            <div>
+              <span>GV 4 weeks</span>
+              <strong>90 USD</strong>
+            </div>
+            <div>
+              <span>GV 6 weeks</span>
+              <strong>75 USD</strong>
+            </div>
+            <div>
+              <span>GT projects</span>
+              <strong>95 USD / 45 days</strong>
+            </div>
+          </div>
+          <p>The apartment shown in samples may not be the final apartment, but the provided option will follow the same standards and utilities.</p>
+        </article>
+
+        <article class="info-panel utilities">
+          <p class="panel-kicker">Accommodation Utilities</p>
+          <h2>What is included</h2>
+          <ul>
+            <li>Single bed</li>
+            <li>Fans and lights</li>
+            <li>Bathroom</li>
+            <li>Kitchen</li>
+            <li>Water for laundry and bathing, including hot water during winter</li>
+            <li>Refrigerator</li>
+          </ul>
+          <p class="warning-note">Wi-Fi, internet access and air condition may or may not be available.</p>
+        </article>
+      </section>
+
+      <section class="sample-section">
+        <div class="section-heading">
+          <p>Samples</p>
+          <h2>Apartment samples in the booklet</h2>
+        </div>
+        <div class="sample-grid">
+          <article>
+            <span>1st Sample</span>
+            <p>Bedrooms, shared rooms, kitchen and bathroom samples.</p>
+          </article>
+          <article>
+            <span>2nd Sample</span>
+            <p>Bedroom, living space, bathroom and kitchen references.</p>
+          </article>
+          <article>
+            <span>3rd Sample</span>
+            <p>Room setups, bathrooms and apartment utilities.</p>
+          </article>
+          <article>
+            <span>4th Sample</span>
+            <p>Multiple room options, shared living areas and facilities.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contacts-strip">
+        <div>
+          <p class="section-kicker">Contacts Info</p>
+          <h2>Need help with accommodation?</h2>
+        </div>
+        <div class="contact-mini-grid">
+          <article>
+            <strong>Mohamed Maghraby</strong>
+            <span>Incoming Global Volunteer</span>
+            <a href="tel:+201006170674">+20 100 617 0674</a>
+          </article>
+          <article>
+            <strong>Mohammed Tamer</strong>
+            <span>Finance &amp; Legalities</span>
+            <a href="tel:+201114425104">+20 111 442 5104</a>
+          </article>
+          <article>
+            <strong>Habiba Ali</strong>
+            <span>Incoming Global Teacher</span>
+            <a href="tel:+201102608768">+20 110 260 8768</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="drive-cta">
+        <h2>Want to see all accommodation photos?</h2>
+        <p>The full Drive booklet includes all sample photos and the complete accommodation reference.</p>
+        <a class="button button-primary" href="https://drive.google.com/file/d/1vQ5r_-zMvPGLbETWmpyX-gP3OICgQ2Ad/view?usp=share_link" target="_blank" rel="noopener noreferrer">Open Full Drive Booklet <span>→</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <img src="figma-assets/logo-footer.png" alt="AIESEC in Suez" />
+        <p>© 2026 AIESEC in Suez Made by Tito &amp; Pascal</p>
+        <a class="instagram-link" href="https://www.instagram.com/icx_suez/" target="_blank" rel="noopener noreferrer" aria-label="ICX Instagram Page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1.2"></circle>
+          </svg>
+          <span>ICX Instagram Page</span>
+        </a>
+      </div>
+    </footer>
+
+    <script>
+      const cursor = document.getElementById("custom-cursor");
+      document.addEventListener("mousemove", e => { cursor.style.left = e.clientX + "px"; cursor.style.top = e.clientY + "px"; });
+      document.addEventListener("mousedown", () => cursor.classList.add("clicking"));
+      document.addEventListener("mouseup", () => cursor.classList.remove("clicking"));
+
+      document.querySelectorAll("a, button").forEach(el => {
+        el.addEventListener("mouseenter", () => cursor.classList.add("hovering"));
+        el.addEventListener("mouseleave", () => cursor.classList.remove("hovering"));
+      });
+
+      const toggleBtn = document.querySelector(".theme-toggle");
+      let dark = localStorage.getItem("icx_theme") === "dark";
+      function applyTheme() {
+        document.documentElement.classList.toggle("dark", dark);
+        localStorage.setItem("icx_theme", dark ? "dark" : "light");
+      }
+      applyTheme();
+      toggleBtn?.addEventListener("click", () => { dark = !dark; applyTheme(); });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opportunities | AIESEC in Suez</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;1,14..32,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      *, *::before, *::after { cursor: none !important; }
+      #custom-cursor {
+        position: fixed; top: 0; left: 0;
+        width: 36px; height: 36px;
+        pointer-events: none; z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition: transform 0.12s ease;
+        will-change: transform;
+      }
+      #custom-cursor img { width:100%; height:100%; object-fit:contain; border-radius:50%; filter: drop-shadow(0 2px 6px rgba(68,82,229,0.35)); }
+      #custom-cursor.clicking { transform: translate(-50%, -50%) scale(0.82); }
+      #custom-cursor.hovering { transform: translate(-50%, -50%) scale(1.22); }
+      .empty-state { grid-column: 1/-1; text-align:center; padding: 80px 20px; color: var(--muted); }
+      .empty-state h3 { font-size:20px; font-weight:400; margin-bottom:8px; }
+    </style>
+  </head>
+  <body>
+    <div id="custom-cursor"><img src="figma-assets/cursor-logo.png" alt="" /></div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html" aria-label="AIESEC in Suez home">
+          <img src="figma-assets/logo-header.png" alt="AIESEC in Suez" />
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html#about">About Us</a>
+          <a class="is-active" href="opps.html">Opportunities</a>
+          <a href="index.html#steps">How It Works</a>
+          <a href="accommodation.html">Accommodation &amp; Cost</a>
+          <a href="index.html#attraction">Attraction</a>
+          <a href="index.html#contact">Contact Us</a>
+        </nav>
+        <div class="header-actions">
+          <button class="theme-toggle" type="button" aria-label="Toggle theme">
+            <span>☀</span>
+            <span class="toggle-track"><span></span></span>
+            <span>☾</span>
+          </button>
+          <a class="button button-primary button-small" href="#opportunities-grid">Apply Now <span>→</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="opps-page">
+      <section class="opps-hero">
+        <a class="back-link" href="index.html">← Back to home</a>
+        <div class="opps-hero-row">
+          <div class="opps-title-block">
+            <p class="section-kicker">ICX Search Tool</p>
+            <h1>Find your next <em>opportunity.</em></h1>
+            <p>Browse open positions across volunteering, internships and teaching projects.</p>
+          </div>
+          <div class="opps-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="opps-search-input" type="search" placeholder="Search projects..." list="project-search-options" />
+            <datalist id="project-search-options"></datalist>
+            <button type="button" aria-label="Filter opportunities">⌯</button>
+          </div>
+        </div>
+        <div class="opps-filters">
+          <div class="filter-tabs" aria-label="Program filters">
+            <button class="is-selected" type="button" data-filter="all" aria-pressed="true">All Programs</button>
+            <button type="button" data-filter="igv"  aria-pressed="false">iGV</button>
+            <button type="button" data-filter="igte" aria-pressed="false">iGTE</button>
+          </div>
+          <select id="project-filter" class="project-filter" aria-label="Project filter">
+            <option value="">All Projects</option>
+          </select>
+          <p><span id="results-count">0</span> results</p>
+        </div>
+      </section>
+
+      <section class="opps-grid" id="opportunities-grid" aria-label="Available opportunities">
+        <!-- Cards injected by JS -->
+      </section>
+    </main>
+
+    <footer class="site-footer opps-footer">
+      <div class="footer-inner">
+        <img src="figma-assets/logo-footer.png" alt="AIESEC in Suez" />
+        <p>© 2026 AIESEC in Suez Made by Tito &amp; Pascal</p>
+        <a class="instagram-link" href="https://www.instagram.com/icx_suez/" target="_blank" rel="noopener noreferrer" aria-label="ICX Instagram Page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1.2"></circle>
+          </svg>
+          <span>ICX Instagram Page</span>
+        </a>
+      </div>
+    </footer>
+
+    <script src="opportunities.js"></script>
+    <script>
+      // ── Custom Cursor ──
+      const cursor = document.getElementById("custom-cursor");
+      document.addEventListener("mousemove", e => { cursor.style.left = e.clientX+"px"; cursor.style.top = e.clientY+"px"; });
+      document.addEventListener("mousedown", () => cursor.classList.add("clicking"));
+      document.addEventListener("mouseup",   () => cursor.classList.remove("clicking"));
+
+      // ── State ──
+      let currentFilter = "all";
+      let currentProject = "";
+      let searchQuery   = "";
+
+      const PROJECT_NAMES = [
+        "Eat 4 Change",
+        "Heartbeat",
+        "Ali",
+        "Raise Your Voice",
+        "Skill Up!",
+        "Equify",
+        "Aquatica",
+        "Green Leaders",
+        "My Self, My World",
+        "Fingerprint",
+        "On the Map",
+        "Discover",
+        "Rooted",
+        "Youth 4 Impact",
+        "Global Classroom",
+        "Happy Bus",
+        "Eco City",
+        "Explorer",
+        "Scale Up!"
+      ];
+
+      function cleanProjectName(value) {
+        return String(value || "")
+          .replace(/\s*\[[^\]]*\]\s*/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/^Eat4Change$/i, "Eat 4 Change")
+          .replace(/^Eco-city$/i, "Eco City")
+          .replace(/^Myself, My World$/i, "My Self, My World")
+          .replace(/^Raise your Voice$/i, "Raise Your Voice")
+          .replace(/^Global classroo$/i, "Global Classroom");
+      }
+
+      function projectKey(value) {
+        return cleanProjectName(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      function setupProjectOptions() {
+        const options = PROJECT_NAMES.map(name => `<option value="${name}">${name}</option>`).join("");
+        document.getElementById("project-filter").insertAdjacentHTML("beforeend", options);
+        document.getElementById("project-search-options").innerHTML = PROJECT_NAMES.map(name => `<option value="${name}"></option>`).join("");
+      }
+
+      // ── Icon color map ──
+      const colorMap = { orange:"card-orange", pink:"card-pink", purple:"card-purple", teal:"card-teal" };
+
+      // ── Build one card ──
+      function buildCard(opp) {
+        const colorClass = opp.icon_color?.startsWith("sdg-") ? `card-${opp.icon_color}` : (colorMap[opp.icon_color] || "card-orange");
+        const title = cleanProjectName(opp.project_name || opp.name);
+        const company = opp.company_name ? `<p class="program-company">${opp.company_name}</p>` : "";
+        const sdg = opp.sdg ? `<p class="program-sdg">${opp.sdg}</p>` : "";
+        const opportunity = opp.opportunity ? `<div><dt>Opportunity</dt><dd>${opp.opportunity}</dd></div>` : "";
+        const benefits = opp.benefits ? `<div class="program-benefits"><dt>Benefits</dt><dd>${opp.benefits}</dd></div>` : "";
+        return `
+          <article class="program-card ${colorClass}" data-program="${opp.program_type}" data-id="${opp.id}">
+            <div class="program-icon">${opp.icon}</div>
+            ${sdg}
+            <h2>${title}</h2>
+            ${company}
+            <dl>
+              <div><dt>Location</dt><dd>${opp.location}</dd></div>
+              ${opportunity}
+              <div><dt>Accommodation</dt><dd>${opp.accommodation}</dd></div>
+              <div><dt>Project Fees</dt><dd>${opp.project_fees || opp.fee}</dd></div>
+              <div><dt>Slots</dt><dd>${opp.slots}</dd></div>
+              <div><dt>Remaining Slots</dt><dd>${opp.remaining_slots ?? opp.slots}</dd></div>
+              <div><dt>Duration</dt><dd>${opp.duration}</dd></div>
+              ${benefits}
+            </dl>
+            <div class="card-actions">
+              <a href="${opp.learn_more_url}" ${opp.learn_more_url === "#" ? "" : 'target="_blank"'}>Learn More</a>
+              <a href="${opp.booklet_url}"    ${opp.booklet_url    === "#" ? "" : 'target="_blank"'}>Booklet</a>
+            </div>
+            <p class="program-type">${opp.program_type.toUpperCase()}</p>
+          </article>`;
+      }
+
+      // ── Render grid ──
+      function renderGrid() {
+        const grid = document.getElementById("opportunities-grid");
+        const all  = getOpportunities().filter(o => o.status === "active");
+
+        const filtered = all.filter(opp => {
+          const projectName = cleanProjectName(opp.project_name || opp.name);
+          const matchType   = currentFilter === "all" || opp.program_type === currentFilter;
+          const matchProject = !currentProject || projectName === currentProject;
+          const matchSearch = !searchQuery  ||
+            projectName.toLowerCase().includes(searchQuery) ||
+            projectKey(projectName).includes(projectKey(searchQuery)) ||
+            (opp.company_name || "").toLowerCase().includes(searchQuery) ||
+            (opp.opportunity || "").toLowerCase().includes(searchQuery) ||
+            (opp.location || "").toLowerCase().includes(searchQuery) ||
+            (opp.sdg || "").toLowerCase().includes(searchQuery);
+          return matchType && matchProject && matchSearch;
+        });
+
+        document.getElementById("results-count").textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="empty-state"><h3>No opportunities found</h3><p>Try a different filter or search term.</p></div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(buildCard).join("");
+
+        // re-attach cursor hover
+        grid.querySelectorAll("a, button").forEach(el => {
+          el.addEventListener("mouseenter", () => cursor.classList.add("hovering"));
+          el.addEventListener("mouseleave", () => cursor.classList.remove("hovering"));
+        });
+      }
+
+      // ── Filters ──
+      document.querySelectorAll("[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach(b => {
+            b.classList.toggle("is-selected", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderGrid();
+        });
+      });
+
+      // ── Search ──
+      document.getElementById("opps-search-input").addEventListener("input", e => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderGrid();
+      });
+
+      document.getElementById("project-filter").addEventListener("change", e => {
+        currentProject = e.target.value;
+        renderGrid();
+      });
+
+      // ── Theme ──
+      const toggleBtn = document.querySelector(".theme-toggle");
+      let dark = localStorage.getItem("icx_theme") === "dark";
+      function applyTheme() { document.documentElement.classList.toggle("dark", dark); localStorage.setItem("icx_theme", dark ? "dark" : "light"); }
+      applyTheme();
+      toggleBtn?.addEventListener("click", () => { dark = !dark; applyTheme(); });
+
+      // ── Init ──
+      setupProjectOptions();
+      renderGrid();
+    </script>
+  </body>
+</html>

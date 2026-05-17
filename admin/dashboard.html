@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin — AIESEC in Suez</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Cinzel:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#06090f;color:#e2e8f0;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;border:none;background:none}
+img{display:block;max-width:100%}
+:root{
+  --red:#E8401C;--blue:#1A4FD8;--igv:#F85A40;--igte:#F48924;
+  --card:#0d1522;--card2:#111c2e;--line:rgba(255,255,255,0.07);
+  --muted:#64748b;--green:#22c55e;
+}
+/* LOGIN */
+#login{position:fixed;inset:0;background:#06090f;display:flex;align-items:center;justify-content:center;z-index:999}
+#login.hide{display:none}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:48px 40px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.llogo{display:flex;align-items:center;gap:12px}
+.llogo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--blue),var(--red));border-radius:12px;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.llogo-text{font-size:15px;font-weight:600;color:#fff;line-height:1.3}
+.llogo-text small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.lbox h2{font-family:'Cinzel',serif;font-size:24px;color:#fff}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;color:#fff;font-size:14px;padding:10px 14px;outline:none;
+  transition:border-color .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+.field select option{background:var(--card)}
+.field textarea{min-height:80px;resize:vertical}
+.lerr{color:#f87171;font-size:13px;display:none}
+.lerr.show{display:block}
+.btn-full{width:100%;background:var(--red);color:#fff;border-radius:10px;font-size:15px;font-weight:700;padding:13px;cursor:pointer;transition:background .18s,transform .15s}
+.btn-full:hover{background:#c73010;transform:translateY(-1px)}
+/* APP */
+#app{display:none;min-height:100vh}
+#app.show{display:flex}
+/* SIDEBAR */
+.sb{width:236px;background:#070c16;border-right:1px solid var(--line);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sb-logo{padding:20px 16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--red));border-radius:9px;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-logo-text{font-size:13px;font-weight:600;color:#fff;line-height:1.3}
+.sb-logo-text small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px;margin-top:6px}
+.nb{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;width:100%;text-align:left}
+.nb:hover{background:rgba(255,255,255,.05);color:#fff}
+.nb.on{background:rgba(232,64,28,.15);color:var(--red)}
+.nb-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px}
+.sb-foot{padding:12px 10px;border-top:1px solid var(--line)}
+.logout-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;background:transparent;border:1px solid rgba(255,255,255,.07);border-radius:9px;color:var(--muted);font-size:13px;cursor:pointer;transition:background .15s,color .15s}
+.logout-btn:hover{background:rgba(232,64,28,.1);color:var(--red);border-color:rgba(232,64,28,.3)}
+/* MAIN */
+.main{margin-left:236px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#070c16;border-bottom:1px solid var(--line);padding:0 28px;min-height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.topbar-title{font-family:'Cinzel',serif;font-size:17px;color:#fff}
+.topbar-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.adm-pill{background:rgba(232,64,28,.15);border:1px solid rgba(232,64,28,.3);color:var(--red);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.content{padding:24px;flex:1}
+.panel{display:none}
+.panel.on{display:block}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.stat-icon{font-size:20px;margin-bottom:2px}
+.stat-val{font-family:'Cinzel',serif;font-size:36px;line-height:1;color:#fff}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:500}
+/* SECTION BAR */
+.sbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.sbar h2{font-family:'Cinzel',serif;font-size:20px;color:#fff}
+.sbar p{font-size:12px;color:var(--muted);margin-top:2px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;font-size:13px;font-weight:600;padding:0 16px;min-height:34px;cursor:pointer;transition:background .18s,transform .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#c73010}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);color:#cbd5e0}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-danger{background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.2);color:#f87171}
+.btn-danger:hover{background:rgba(255,77,77,.2)}
+.btn-sm{min-height:28px;padding:0 10px;font-size:11px}
+/* TABLE */
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{background:rgba(255,255,255,.03);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;font-size:13px;color:#cbd5e0;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.td-name{font-weight:600;color:#fff}
+.td-act{display:flex;gap:7px}
+/* BADGES */
+.rbadge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.rb-rns_coach    {background:rgba(251,191,36,.15);color:#fbbf24}
+.rb-cxp          {background:rgba(26,79,216,.2);color:#93c5fd}
+.rb-accommodation{background:rgba(34,197,94,.15);color:#86efac}
+.rb-pickup       {background:rgba(168,85,247,.15);color:#d8b4fe}
+.rb-outings      {background:rgba(232,64,28,.15);color:#fca5a5}
+.sbadge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.sb-active  {background:rgba(34,197,94,.15);color:var(--green)}
+.sb-inactive{background:rgba(100,116,139,.15);color:var(--muted)}
+.sb-igv {background:rgba(248,90,64,.15);color:var(--igv)}
+.sb-igte{background:rgba(244,137,36,.15);color:var(--igte)}
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:52px 32px;text-align:center}
+.empty .ei{font-size:36px;opacity:.3}
+.empty p{color:var(--muted);font-size:13px}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:28px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;transform:translateY(12px);transition:transform .25s;display:flex;flex-direction:column;gap:16px;position:relative}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal-title{font-family:'Cinzel',serif;font-size:19px;color:#fff}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.07);width:28px;height:28px;border-radius:50%;color:var(--muted);font-size:14px;display:grid;place-items:center;cursor:pointer}
+.modal-close:hover{background:rgba(255,77,77,.2);color:#f87171}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* OPP CARDS */
+.opp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.opp-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.opp-card h3{font-size:14px;font-weight:600;color:#fff}
+.opp-meta{display:flex;flex-wrap:wrap;gap:5px}
+.opp-meta span{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border-radius:6px;padding:3px 7px}
+/* ATT GRID */
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.att-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.att-card img{width:100%;height:130px;object-fit:cover}
+.att-body{padding:10px;display:flex;flex-direction:column;gap:7px}
+.att-body p{font-size:11px;color:var(--muted)}
+/* SETTINGS */
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:580px;margin-bottom:16px}
+.set-card h3{font-family:'Cinzel',serif;font-size:17px;color:#fff}
+/* CONTACT CARDS */
+.con-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.con-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.con-card img.con-photo{width:100%;height:160px;object-fit:cover;object-position:top}
+.con-ph-placeholder{width:100%;height:160px;background:linear-gradient(135deg,var(--blue),var(--red));display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:56px;color:#fff}
+.con-body{padding:14px;display:flex;flex-direction:column;gap:6px}
+.con-body h3{font-size:14px;font-weight:600;color:#fff}
+.con-body p{font-size:12px;color:var(--muted)}
+.con-actions{display:flex;gap:7px;margin-top:6px}
+/* PHOTO PREVIEW */
+.photo-prev{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.15);display:none}
+.photo-prev.show{display:block}
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--card2);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:13px;font-weight:600;border-radius:12px;padding:10px 18px;z-index:9999;transform:translateY(18px);opacity:0;transition:transform .28s,opacity .28s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:rgba(255,77,77,.3);color:#f87171}
+@media(max-width:880px){.sb{transform:translateX(-100%);transition:transform .3s}.sb.open{transform:translateX(0)}.main{margin-left:0}.stats{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox">
+    <div class="llogo">
+      <div class="llogo-icon">ICX</div>
+      <div class="llogo-text">AIESEC in Suez<small>Admin Panel</small></div>
+    </div>
+    <h2>Welcome Back 👋</h2>
+    <div class="field"><label>Access Code</label><input type="password" id="code" placeholder="Enter code…"/></div>
+    <p class="lerr" id="lerr">Incorrect code. Try again.</p>
+    <button class="btn-full" id="login-btn">Enter Dashboard →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sb" id="sb">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">ICX</div>
+      <div class="sb-logo-text">AIESEC in Suez<small>Admin · 2026</small></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Overview</div>
+      <button class="nb on" data-p="dashboard"><span class="nb-icon">📊</span>Dashboard</button>
+      <div class="sb-section">RnS Team</div>
+      <button class="nb" data-p="rns"><span class="nb-icon">⚓</span>Team Members<span class="nb-badge" id="rns-badge">0</span></button>
+      <div class="sb-section">Content</div>
+      <button class="nb" data-p="opportunities"><span class="nb-icon">🌍</span>Opportunities</button>
+      <button class="nb" data-p="testimonials"><span class="nb-icon">💬</span>Testimonials</button>
+      <button class="nb" data-p="gallery"><span class="nb-icon">🖼</span>Gallery</button>
+      <button class="nb" data-p="accommodation"><span class="nb-icon">🏠</span>Accommodation</button>
+      <button class="nb" data-p="contact"><span class="nb-icon">📞</span>Contact People</button>
+      <div class="sb-section">System</div>
+      <button class="nb" data-p="settings"><span class="nb-icon">⚙️</span>Settings</button>
+      <a class="nb" href="../index.html" target="_blank"><span class="nb-icon">🌐</span>View Website</a>
+    </nav>
+    <div class="sb-foot">
+      <button class="logout-btn" id="logout">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div><div class="topbar-title" id="tb-title">Dashboard</div><div class="topbar-sub" id="tb-sub">Overview</div></div>
+      <span class="adm-pill">Admin</span>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel on" id="panel-dashboard">
+        <div class="stats" id="stats"></div>
+        <div class="sbar"><div><h2>Quick Actions</h2><p>Jump to most used sections</p></div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
+          <button class="btn btn-red" onclick="go('rns')"           style="min-height:48px;font-size:14px">⚓ RnS Team</button>
+          <button class="btn btn-ghost" onclick="go('opportunities')" style="min-height:48px;font-size:14px">🌍 Opportunities</button>
+          <button class="btn btn-ghost" onclick="go('testimonials')"  style="min-height:48px;font-size:14px">💬 Testimonials</button>
+          <button class="btn btn-ghost" onclick="go('gallery')"       style="min-height:48px;font-size:14px">🖼 Gallery</button>
+          <button class="btn btn-ghost" onclick="go('accommodation')" style="min-height:48px;font-size:14px">🏠 Accommodation</button>
+          <button class="btn btn-ghost" onclick="go('contact')"       style="min-height:48px;font-size:14px">📞 Contact People</button>
+        </div>
+      </div>
+
+      <!-- RnS TEAM -->
+      <div class="panel" id="panel-rns">
+        <div class="sbar">
+          <div><h2>RnS Team Members</h2><p>Guardians of the Sea · RnS Team 26.1</p></div>
+          <button class="btn btn-red" id="add-rns-btn">+ Add Member</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px">
+          <button class="btn btn-ghost btn-sm rns-f on" data-r="all">All</button>
+          <button class="btn btn-ghost btn-sm rns-f" data-r="rns_coach">RnS Coach</button>
+          <button class="btn btn-ghost btn-sm rns-f" data-r="cxp">CXP</button>
+          <button class="btn btn-ghost btn-sm rns-f" data-r="accommodation">Accommodation</button>
+          <button class="btn btn-ghost btn-sm rns-f" data-r="pickup">Pickup & Service</button>
+          <button class="btn btn-ghost btn-sm rns-f" data-r="outings">Outings & Showcasing</button>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Member</th><th>Role</th><th>Note</th><th>Actions</th></tr></thead>
+          <tbody id="rns-tbody"></tbody></table>
+          <div class="empty" id="rns-table-empty" style="display:none"><div class="ei">⚓</div><p>No members yet.</p></div>
+        </div>
+      </div>
+
+      <!-- OPPORTUNITIES -->
+      <div class="panel" id="panel-opportunities">
+        <div class="sbar">
+          <div><h2>Opportunities</h2><p>iGV and iGTE listings</p></div>
+          <button class="btn btn-red" id="add-opp-btn">+ Add Opportunity</button>
+        </div>
+        <div class="opp-grid" id="opp-grid"></div>
+        <div class="empty" id="opp-empty" style="display:none"><div class="ei">🌍</div><p>No opportunities yet.</p></div>
+      </div>
+
+      <!-- TESTIMONIALS -->
+      <div class="panel" id="panel-testimonials">
+        <div class="sbar">
+          <div><h2>Testimonials</h2><p>Shown in the Attraction section</p></div>
+          <button class="btn btn-red" id="add-testi-btn">+ Add Testimonial</button>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Name</th><th>Role</th><th>Quote</th><th>Actions</th></tr></thead>
+          <tbody id="testi-tbody"></tbody></table>
+          <div class="empty" id="testi-empty" style="display:none"><div class="ei">💬</div><p>No testimonials yet.</p></div>
+        </div>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="panel" id="panel-gallery">
+        <div class="sbar">
+          <div><h2>Gallery</h2><p>Photos in the Attraction section</p></div>
+          <button class="btn btn-red" id="add-att-btn">+ Add Photo</button>
+        </div>
+        <div class="att-grid" id="att-grid"></div>
+        <div class="empty" id="att-empty" style="display:none"><div class="ei">🖼</div><p>No photos yet.</p></div>
+      </div>
+
+      <!-- ACCOMMODATION -->
+      <div class="panel" id="panel-accommodation">
+        <div class="sbar"><div><h2>Accommodation & Cost</h2><p>Shown on website</p></div></div>
+        <div class="set-card">
+          <h3>Details</h3>
+          <div class="field"><label>Housing Description</label><textarea id="ac-housing" rows="4" placeholder="e.g. Shared apartments near city center, fully furnished…"></textarea></div>
+          <div class="field"><label>iGV Program Fee</label><input type="text" id="ac-igv" placeholder="e.g. $300 for 4 weeks"/></div>
+          <div class="field"><label>iGTE Program Fee</label><input type="text" id="ac-igte" placeholder="e.g. $400 for 6 weeks + salary"/></div>
+          <div class="field"><label>Additional Notes</label><textarea id="ac-notes" rows="3" placeholder="What's included, any extra info…"></textarea></div>
+          <button class="btn btn-red" id="save-ac-btn" style="align-self:flex-start">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- CONTACT PEOPLE -->
+      <div class="panel" id="panel-contact">
+        <div class="sbar">
+          <div><h2>Contact People</h2><p>Shown in the Contact section with photos</p></div>
+          <button class="btn btn-red" id="add-con-btn">+ Add Person</button>
+        </div>
+        <div class="con-grid" id="con-grid"></div>
+        <div class="empty" id="con-empty" style="display:none"><div class="ei">📞</div><p>No contacts yet.</p></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="panel-settings">
+        <div class="sbar"><div><h2>Settings</h2></div></div>
+        <div class="set-card">
+          <h3>General</h3>
+          <div class="field"><label>Apply Now URL</label><input type="url" id="set-apply" placeholder="https://aiesec.org/…"/></div>
+          <div class="field"><label>WhatsApp Number</label><input type="text" id="set-wa" placeholder="e.g. 201102608768"/></div>
+          <div class="field"><label>Instagram URL</label><input type="url" id="set-ig" placeholder="https://instagram.com/…"/></div>
+          <button class="btn btn-red" id="save-set-btn" style="align-self:flex-start">Save Settings</button>
+        </div>
+        <div class="set-card" style="border-color:rgba(255,77,77,.2)">
+          <h3 style="color:#f87171">Danger Zone</h3>
+          <p style="font-size:13px;color:var(--muted)">Reset all data. Cannot be undone.</p>
+          <button class="btn btn-danger" id="reset-btn">Reset All Data</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- RnS Member -->
+<div class="modal-bg" id="m-rns">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="modal-title" id="m-rns-title">Add Member</div><button class="modal-close" onclick="cm('m-rns')">✕</button></div>
+    <input type="hidden" id="rns-eid"/>
+    <div class="fgrid">
+      <div class="field" style="grid-column:1/-1"><label>Full Name *</label><input type="text" id="rns-name" placeholder="e.g. Ahmed Hassan"/></div>
+      <div class="field"><label>Role *</label>
+        <select id="rns-role">
+          <option value="">Select…</option>
+          <option value="rns_coach">RnS Coach</option>
+          <option value="cxp">CXP</option>
+          <option value="accommodation">Accommodation</option>
+          <option value="pickup">Pickup & Service</option>
+          <option value="outings">Outings & Showcasing</option>
+        </select>
+      </div>
+      <div class="field"><label>Fun Fact</label><input type="text" id="rns-fact" placeholder="e.g. Speaks 3 languages"/></div>
+      <div class="field" style="grid-column:1/-1"><label>Photo URL (optional)</label><input type="url" id="rns-photo" placeholder="https://…" oninput="prevPhoto(this.value,'rns-prev')"/></div>
+      <div style="grid-column:1/-1"><img id="rns-prev" class="photo-prev" src="" alt=""/></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="cm('m-rns')">Cancel</button><button class="btn btn-red" id="save-rns">Save</button></div>
+  </div>
+</div>
+
+<!-- Opportunity -->
+<div class="modal-bg" id="m-opp">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="modal-title" id="m-opp-title">Add Opportunity</div><button class="modal-close" onclick="cm('m-opp')">✕</button></div>
+    <input type="hidden" id="opp-eid"/>
+    <div class="fgrid">
+      <div class="field"><label>Name *</label><input type="text" id="opp-name" placeholder="e.g. Skill Up!"/></div>
+      <div class="field"><label>Type *</label><select id="opp-type"><option value="igv">iGV — Volunteer</option><option value="igte">iGTE — Teaching</option></select></div>
+      <div class="field"><label>Duration</label><input type="text" id="opp-dur" placeholder="4 weeks"/></div>
+      <div class="field"><label>Location</label><input type="text" id="opp-loc" placeholder="Suez, Egypt"/></div>
+      <div class="field"><label>Fee</label><input type="text" id="opp-fee" placeholder="$300"/></div>
+      <div class="field"><label>Salary (iGTE)</label><input type="text" id="opp-sal" placeholder="e.g. 3000 EGP/month"/></div>
+      <div class="field"><label>Slots</label><input type="number" id="opp-slots" min="1" placeholder="5"/></div>
+      <div class="field"><label>Status</label><select id="opp-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      <div class="field"><label>Learn More URL</label><input type="url" id="opp-url" placeholder="https://…"/></div>
+      <div class="field"><label>Booklet URL</label><input type="url" id="opp-book" placeholder="https://…"/></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="cm('m-opp')">Cancel</button><button class="btn btn-red" id="save-opp">Save</button></div>
+  </div>
+</div>
+
+<!-- Testimonial -->
+<div class="modal-bg" id="m-testi">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="modal-title" id="m-testi-title">Add Testimonial</div><button class="modal-close" onclick="cm('m-testi')">✕</button></div>
+    <input type="hidden" id="testi-eid"/>
+    <div class="fgrid">
+      <div class="field"><label>Name *</label><input type="text" id="testi-name" placeholder="Eda Yılmaz"/></div>
+      <div class="field"><label>Role</label><input type="text" id="testi-role" placeholder="Global Teacher · Türkiye"/></div>
+      <div class="field"><label>Badge</label><input type="text" id="testi-badge" placeholder="GT · 2024"/></div>
+      <div class="field"><label>Photo URL</label><input type="url" id="testi-img" placeholder="https://…" oninput="prevPhoto(this.value,'testi-prev')"/></div>
+      <div style="grid-column:1/-1"><img id="testi-prev" class="photo-prev" src="" alt=""/></div>
+      <div class="field" style="grid-column:1/-1"><label>Quote *</label><textarea id="testi-quote" rows="4" placeholder="This experience changed…"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="cm('m-testi')">Cancel</button><button class="btn btn-red" id="save-testi">Save</button></div>
+  </div>
+</div>
+
+<!-- Gallery Photo -->
+<div class="modal-bg" id="m-att">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="modal-title">Add Photo</div><button class="modal-close" onclick="cm('m-att')">✕</button></div>
+    <div class="field"><label>Image URL *</label><input type="url" id="att-url" placeholder="https://…"/></div>
+    <div class="field"><label>Caption</label><input type="text" id="att-cap" placeholder="Exchange participants 2025"/></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="cm('m-att')">Cancel</button><button class="btn btn-red" id="save-att">Add Photo</button></div>
+  </div>
+</div>
+
+<!-- Contact Person -->
+<div class="modal-bg" id="m-con">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div class="modal-title" id="m-con-title">Add Contact</div><button class="modal-close" onclick="cm('m-con')">✕</button></div>
+    <input type="hidden" id="con-eid"/>
+    <div class="fgrid">
+      <div class="field"><label>Name *</label><input type="text" id="con-name" placeholder="Habiba Ali"/></div>
+      <div class="field"><label>Role / Title</label><input type="text" id="con-role" placeholder="VP iGTE"/></div>
+      <div class="field"><label>Phone</label><input type="text" id="con-phone" placeholder="+20 110 260 8768"/></div>
+      <div class="field"><label>Email</label><input type="email" id="con-email" placeholder="habiba@aiesec.net"/></div>
+      <div class="field" style="grid-column:1/-1"><label>Photo URL (shows on website)</label><input type="url" id="con-photo" placeholder="https://…" oninput="prevPhoto(this.value,'con-prev')"/></div>
+      <div style="grid-column:1/-1"><img id="con-prev" class="photo-prev" src="" alt=""/></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="cm('m-con')">Cancel</button><button class="btn btn-red" id="save-con">Save</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../opportunities.js"></script>
+<script src="../rns.js"></script>
+<script>
+const CODE = "icxsuez2026";
+const KEYS = { contacts:"icx_contacts", testimonials:"icx_testimonials", accommodation:"icx_accommodation", settings:"icx_settings" };
+
+// ── AUTH ──────────────────────────────────────────
+document.getElementById("login-btn").addEventListener("click", doLogin);
+document.getElementById("code").addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); });
+function doLogin() {
+  if (document.getElementById("code").value.trim() === CODE) {
+    sessionStorage.setItem("icx_adm","1");
+    document.getElementById("login").classList.add("hide");
+    document.getElementById("app").classList.add("show");
+    init();
+  } else {
+    document.getElementById("lerr").classList.add("show");
+    document.getElementById("code").value = "";
+  }
+}
+document.getElementById("logout").addEventListener("click", () => { sessionStorage.removeItem("icx_adm"); location.reload(); });
+if (sessionStorage.getItem("icx_adm")==="1") {
+  document.getElementById("login").classList.add("hide");
+  document.getElementById("app").classList.add("show");
+  init();
+}
+
+// ── NAV ──────────────────────────────────────────
+const panelMeta = {
+  dashboard:["Dashboard","Overview"],
+  rns:["RnS Team","Guardians of the Sea · Team 26.1"],
+  opportunities:["Opportunities","iGV and iGTE listings"],
+  testimonials:["Testimonials","Shown in Attraction section"],
+  gallery:["Gallery","Photos in Attraction section"],
+  accommodation:["Accommodation","Housing & cost details"],
+  contact:["Contact People","Shown in Contact section with photos"],
+  settings:["Settings","Global configuration"],
+};
+function go(name) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("on"));
+  document.querySelectorAll(".nb[data-p]").forEach(n => n.classList.remove("on"));
+  document.getElementById("panel-"+name)?.classList.add("on");
+  document.querySelector(`.nb[data-p="${name}"]`)?.classList.add("on");
+  const [t,s] = panelMeta[name]||["Admin",""];
+  document.getElementById("tb-title").textContent = t;
+  document.getElementById("tb-sub").textContent = s;
+  if(name==="rns")           renderRnsTable("all");
+  if(name==="opportunities") renderOpps();
+  if(name==="testimonials")  renderTestis();
+  if(name==="gallery")       renderAtt();
+  if(name==="dashboard")     renderDash();
+  if(name==="accommodation") loadAc();
+  if(name==="contact")       renderContacts();
+  if(name==="settings")      loadSettings();
+}
+document.querySelectorAll(".nb[data-p]").forEach(b => b.addEventListener("click", () => go(b.dataset.p)));
+
+// ── INIT ─────────────────────────────────────────
+function init() { renderDash(); updateBadge(); }
+
+// ── DASHBOARD ────────────────────────────────────
+function renderDash() {
+  const rns = getRnsMembers().length;
+  const opps = getOpportunities().filter(o=>o.status==="active").length;
+  let testis=0; try{testis=JSON.parse(localStorage.getItem(KEYS.testimonials)||"[]").length;}catch(e){}
+  let atts=0; try{atts=getAttractions().length;}catch(e){}
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><div class="stat-icon">⚓</div><div class="stat-val">${rns}</div><div class="stat-lbl">RnS Members</div></div>
+    <div class="stat"><div class="stat-icon">🌍</div><div class="stat-val">${opps}</div><div class="stat-lbl">Active Opps</div></div>
+    <div class="stat"><div class="stat-icon">💬</div><div class="stat-val">${testis}</div><div class="stat-lbl">Testimonials</div></div>
+    <div class="stat"><div class="stat-icon">🖼</div><div class="stat-val">${atts}</div><div class="stat-lbl">Gallery Photos</div></div>`;
+}
+
+// ── RnS ──────────────────────────────────────────
+const RL={rns_coach:"RnS Coach",cxp:"CXP",accommodation:"Accommodation",pickup:"Pickup & Service",outings:"Outings & Showcasing"};
+let rnsF="all";
+function updateBadge(){document.getElementById("rns-badge").textContent=getRnsMembers().length}
+function renderRnsTable(f){
+  rnsF=f;
+  const members=getRnsMembers().filter(m=>f==="all"||m.role===f);
+  const tbody=document.getElementById("rns-tbody"),empty=document.getElementById("rns-table-empty");
+  if(!members.length){tbody.innerHTML="";empty.style.display="flex";return}
+  empty.style.display="none";
+  tbody.innerHTML=members.map(m=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px">
+      ${m.photo?`<img src="${m.photo}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0"/>`:`<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1A4FD8,#E8401C);display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0">${m.name.charAt(0)}</div>`}
+      <span class="td-name">${m.name}</span></div></td>
+    <td><span class="rbadge rb-${m.role}">${RL[m.role]||m.role}</span></td>
+    <td style="color:var(--muted);font-size:12px">${m.facts||"—"}</td>
+    <td><div class="td-act">
+      <button class="btn btn-ghost btn-sm" onclick="editRns('${m.id}')">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="delRns('${m.id}')">🗑</button>
+    </div></td></tr>`).join("");
+}
+document.querySelectorAll(".rns-f").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".rns-f").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");renderRnsTable(b.dataset.r);
+}));
+document.getElementById("add-rns-btn").addEventListener("click",()=>{
+  document.getElementById("m-rns-title").textContent="Add Member";
+  ["rns-eid","rns-name","rns-fact","rns-photo"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("rns-role").value="";
+  document.getElementById("rns-prev").classList.remove("show");
+  om("m-rns");
+});
+document.getElementById("save-rns").addEventListener("click",()=>{
+  const name=document.getElementById("rns-name").value.trim(),role=document.getElementById("rns-role").value;
+  if(!name||!role){toast("Name and role required.",true);return}
+  const m={name,role,facts:document.getElementById("rns-fact").value.trim(),photo:document.getElementById("rns-photo").value.trim()};
+  const eid=document.getElementById("rns-eid").value;
+  if(eid){updateRnsMember(eid,m);toast("Member updated!")}else{addRnsMember(m);toast("Member added!")}
+  cm("m-rns");renderRnsTable(rnsF);updateBadge();
+});
+function editRns(id){
+  const m=getRnsMembers().find(x=>x.id===id);if(!m)return;
+  document.getElementById("m-rns-title").textContent="Edit Member";
+  document.getElementById("rns-eid").value=id;
+  document.getElementById("rns-name").value=m.name;
+  document.getElementById("rns-role").value=m.role;
+  document.getElementById("rns-fact").value=m.facts||"";
+  document.getElementById("rns-photo").value=m.photo||"";
+  prevPhoto(m.photo||"","rns-prev");
+  om("m-rns");
+}
+function delRns(id){if(!confirm("Remove?"))return;deleteRnsMember(id);renderRnsTable(rnsF);updateBadge();toast("Removed.")}
+
+// ── OPPORTUNITIES ─────────────────────────────────
+function renderOpps(){
+  const grid=document.getElementById("opp-grid"),empty=document.getElementById("opp-empty"),opps=getOpportunities();
+  if(!opps.length){grid.innerHTML="";empty.style.display="flex";return}
+  empty.style.display="none";
+  grid.innerHTML=opps.map(o=>`<div class="opp-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3>${o.name}</h3><span class="sbadge sb-${o.program_type}">${o.program_type.toUpperCase()}</span>
+    </div>
+    <div class="opp-meta">
+      <span>📅 ${o.duration||"—"}</span><span>📍 ${o.location||"—"}</span>
+      <span>💰 ${o.fee||"—"}</span><span>👥 ${o.slots||"?"}</span>
+      ${o.salary?`<span>💵 ${o.salary}</span>`:""}
+    </div>
+    <span class="sbadge sb-${o.status}">${o.status}</span>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-ghost btn-sm" onclick="editOpp('${o.id}')">✏️ Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="delOpp('${o.id}')">🗑</button>
+    </div></div>`).join("");
+}
+document.getElementById("add-opp-btn").addEventListener("click",()=>{
+  document.getElementById("m-opp-title").textContent="Add Opportunity";
+  ["opp-eid","opp-name","opp-dur","opp-loc","opp-fee","opp-sal","opp-slots","opp-url","opp-book"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("opp-type").value="igv";document.getElementById("opp-status").value="active";
+  om("m-opp");
+});
+document.getElementById("save-opp").addEventListener("click",()=>{
+  const name=document.getElementById("opp-name").value.trim();
+  if(!name){toast("Name required.",true);return}
+  const o={name,program_type:document.getElementById("opp-type").value,duration:document.getElementById("opp-dur").value.trim(),location:document.getElementById("opp-loc").value.trim(),fee:document.getElementById("opp-fee").value.trim(),salary:document.getElementById("opp-sal").value.trim(),slots:parseInt(document.getElementById("opp-slots").value)||0,learn_more_url:document.getElementById("opp-url").value.trim()||"#",booklet_url:document.getElementById("opp-book").value.trim()||"#",status:document.getElementById("opp-status").value};
+  const eid=document.getElementById("opp-eid").value;
+  if(eid){updateOpportunity(eid,o);toast("Updated!")}else{addOpportunity(o);toast("Added!")}
+  cm("m-opp");renderOpps();
+});
+function editOpp(id){
+  const o=getOpportunities().find(x=>x.id===id);if(!o)return;
+  document.getElementById("m-opp-title").textContent="Edit Opportunity";
+  document.getElementById("opp-eid").value=id;
+  document.getElementById("opp-name").value=o.name;document.getElementById("opp-type").value=o.program_type;
+  document.getElementById("opp-dur").value=o.duration||"";document.getElementById("opp-loc").value=o.location||"";
+  document.getElementById("opp-fee").value=o.fee||"";document.getElementById("opp-sal").value=o.salary||"";
+  document.getElementById("opp-slots").value=o.slots||"";document.getElementById("opp-url").value=o.learn_more_url||"";
+  document.getElementById("opp-book").value=o.booklet_url||"";document.getElementById("opp-status").value=o.status||"active";
+  om("m-opp");
+}
+function delOpp(id){if(!confirm("Delete?"))return;deleteOpportunity(id);renderOpps();toast("Deleted.")}
+
+// ── TESTIMONIALS ──────────────────────────────────
+function getTestis(){try{return JSON.parse(localStorage.getItem(KEYS.testimonials)||"[]")}catch(e){return[]}}
+function saveTestis(d){localStorage.setItem(KEYS.testimonials,JSON.stringify(d))}
+function renderTestis(){
+  const tbody=document.getElementById("testi-tbody"),empty=document.getElementById("testi-empty"),data=getTestis();
+  if(!data.length){tbody.innerHTML="";empty.style.display="flex";return}
+  empty.style.display="none";
+  tbody.innerHTML=data.map((t,i)=>`<tr>
+    <td class="td-name">${t.name}</td>
+    <td style="font-size:12px;color:var(--muted)">${t.role||"—"}</td>
+    <td style="font-size:12px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">"${t.quote}"</td>
+    <td><div class="td-act">
+      <button class="btn btn-ghost btn-sm" onclick="editTesti(${i})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="delTesti(${i})">🗑</button>
+    </div></td></tr>`).join("");
+}
+document.getElementById("add-testi-btn").addEventListener("click",()=>{
+  document.getElementById("m-testi-title").textContent="Add Testimonial";
+  ["testi-eid","testi-name","testi-role","testi-badge","testi-img","testi-quote"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("testi-prev").classList.remove("show");
+  om("m-testi");
+});
+document.getElementById("save-testi").addEventListener("click",()=>{
+  const name=document.getElementById("testi-name").value.trim(),quote=document.getElementById("testi-quote").value.trim();
+  if(!name||!quote){toast("Name and quote required.",true);return}
+  const t={name,role:document.getElementById("testi-role").value.trim(),badge:document.getElementById("testi-badge").value.trim(),img:document.getElementById("testi-img").value.trim(),quote};
+  const data=getTestis();const idx=parseInt(document.getElementById("testi-eid").value);
+  if(!isNaN(idx)&&idx>=0){data[idx]=t}else{data.push(t)}
+  saveTestis(data);toast("Saved!");cm("m-testi");renderTestis();
+});
+function editTesti(i){
+  const data=getTestis();const t=data[i];if(!t)return;
+  document.getElementById("m-testi-title").textContent="Edit Testimonial";
+  document.getElementById("testi-eid").value=i;
+  document.getElementById("testi-name").value=t.name;document.getElementById("testi-role").value=t.role||"";
+  document.getElementById("testi-badge").value=t.badge||"";document.getElementById("testi-img").value=t.img||"";
+  document.getElementById("testi-quote").value=t.quote;prevPhoto(t.img||"","testi-prev");om("m-testi");
+}
+function delTesti(i){if(!confirm("Delete?"))return;const d=getTestis();d.splice(i,1);saveTestis(d);renderTestis();toast("Deleted.")}
+
+// ── GALLERY ───────────────────────────────────────
+function renderAtt(){
+  const grid=document.getElementById("att-grid"),empty=document.getElementById("att-empty");
+  let atts=[];try{atts=getAttractions();}catch(e){}
+  if(!atts.length){grid.innerHTML="";empty.style.display="flex";return}
+  empty.style.display="none";
+  grid.innerHTML=atts.map(a=>`<div class="att-card">
+    <img src="${a.url}" alt="" onerror="this.style.background='#1a2535';this.style.height='130px'"/>
+    <div class="att-body"><p>${a.caption||"No caption"}</p>
+    <button class="btn btn-danger btn-sm" onclick="delAtt('${a.id}')">🗑 Remove</button></div></div>`).join("");
+}
+document.getElementById("add-att-btn").addEventListener("click",()=>{document.getElementById("att-url").value="";document.getElementById("att-cap").value="";om("m-att")});
+document.getElementById("save-att").addEventListener("click",()=>{
+  const url=document.getElementById("att-url").value.trim();
+  if(!url){toast("URL required.",true);return}
+  addAttraction({type:"image",url,caption:document.getElementById("att-cap").value.trim()});
+  toast("Photo added!");cm("m-att");renderAtt();
+});
+function delAtt(id){if(!confirm("Remove?"))return;deleteAttraction(id);renderAtt();toast("Removed.")}
+
+// ── ACCOMMODATION ─────────────────────────────────
+function loadAc(){
+  let d={};try{const r=localStorage.getItem(KEYS.accommodation);if(r)d=JSON.parse(r);}catch(e){}
+  document.getElementById("ac-housing").value=d.housing||"";
+  document.getElementById("ac-igv").value=d.fee_igv||"";
+  document.getElementById("ac-igte").value=d.fee_igte||"";
+  document.getElementById("ac-notes").value=d.notes||"";
+}
+document.getElementById("save-ac-btn").addEventListener("click",()=>{
+  localStorage.setItem(KEYS.accommodation,JSON.stringify({
+    housing:document.getElementById("ac-housing").value.trim(),
+    fee_igv:document.getElementById("ac-igv").value.trim(),
+    fee_igte:document.getElementById("ac-igte").value.trim(),
+    notes:document.getElementById("ac-notes").value.trim(),
+  }));toast("Saved!");
+});
+
+// ── CONTACT PEOPLE ────────────────────────────────
+function getContacts(){
+  try{const r=localStorage.getItem(KEYS.contacts);if(r)return JSON.parse(r);}catch(e){}
+  return [
+    {id:"c1",name:"Habiba Ali",   role:"VP iGTE — Global Teaching & Entrepreneurship",phone:"+20 110 260 8768",email:"",photo:""},
+    {id:"c2",name:"Mohammed Tamer",role:"VP Finance & Legality",                       phone:"+20 111 442 5104",email:"",photo:""},
+    {id:"c3",name:"Mayar Halfaya",role:"Local Committee President",                     phone:"+20 100 387 5677",email:"",photo:""},
+  ];
+}
+function saveContacts(d){localStorage.setItem(KEYS.contacts,JSON.stringify(d))}
+function renderContacts(){
+  const grid=document.getElementById("con-grid"),empty=document.getElementById("con-empty"),data=getContacts();
+  if(!data.length){grid.innerHTML="";empty.style.display="flex";return}
+  empty.style.display="none";
+  grid.innerHTML=data.map(c=>`<div class="con-card">
+    ${c.photo?`<img class="con-photo" src="${c.photo}" alt="${c.name}"/>`:`<div class="con-ph-placeholder">${c.name.charAt(0)}</div>`}
+    <div class="con-body">
+      <h3>${c.name}</h3>
+      <p>${c.role||""}</p>
+      ${c.phone?`<p>📞 ${c.phone}</p>`:""}
+      ${c.email?`<p>✉️ ${c.email}</p>`:""}
+      <div class="con-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editCon('${c.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="delCon('${c.id}')">🗑</button>
+      </div>
+    </div></div>`).join("");
+}
+document.getElementById("add-con-btn").addEventListener("click",()=>{
+  document.getElementById("m-con-title").textContent="Add Contact";
+  ["con-eid","con-name","con-role","con-phone","con-email","con-photo"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("con-prev").classList.remove("show");
+  om("m-con");
+});
+document.getElementById("save-con").addEventListener("click",()=>{
+  const name=document.getElementById("con-name").value.trim();
+  if(!name){toast("Name required.",true);return}
+  const data=getContacts();
+  const c={id:document.getElementById("con-eid").value||"c-"+Date.now(),name,role:document.getElementById("con-role").value.trim(),phone:document.getElementById("con-phone").value.trim(),email:document.getElementById("con-email").value.trim(),photo:document.getElementById("con-photo").value.trim()};
+  const idx=data.findIndex(x=>x.id===c.id);
+  if(idx>=0){data[idx]=c}else{data.push(c)}
+  saveContacts(data);toast("Saved!");cm("m-con");renderContacts();
+});
+function editCon(id){
+  const c=getContacts().find(x=>x.id===id);if(!c)return;
+  document.getElementById("m-con-title").textContent="Edit Contact";
+  document.getElementById("con-eid").value=id;
+  document.getElementById("con-name").value=c.name;document.getElementById("con-role").value=c.role||"";
+  document.getElementById("con-phone").value=c.phone||"";document.getElementById("con-email").value=c.email||"";
+  document.getElementById("con-photo").value=c.photo||"";prevPhoto(c.photo||"","con-prev");om("m-con");
+}
+function delCon(id){if(!confirm("Remove?"))return;const d=getContacts().filter(x=>x.id!==id);saveContacts(d);renderContacts();toast("Removed.")}
+
+// ── SETTINGS ──────────────────────────────────────
+function loadSettings(){
+  let s={};try{const r=localStorage.getItem(KEYS.settings);if(r)s=JSON.parse(r);}catch(e){}
+  document.getElementById("set-apply").value=s.apply_url||"";
+  document.getElementById("set-wa").value=s.whatsapp||"";
+  document.getElementById("set-ig").value=s.instagram||"";
+}
+document.getElementById("save-set-btn").addEventListener("click",()=>{
+  localStorage.setItem(KEYS.settings,JSON.stringify({
+    apply_url:document.getElementById("set-apply").value.trim(),
+    whatsapp:document.getElementById("set-wa").value.trim(),
+    instagram:document.getElementById("set-ig").value.trim(),
+  }));toast("Settings saved!");
+});
+document.getElementById("reset-btn").addEventListener("click",()=>{
+  if(!confirm("Reset ALL data?"))return;
+  ["icx_opportunities","icx_attractions","icx_settings","icx_rns_members","icx_accommodation","icx_contacts","icx_testimonials"].forEach(k=>localStorage.removeItem(k));
+  toast("All data reset.");renderDash();
+});
+
+// ── MODALS ────────────────────────────────────────
+function om(id){document.getElementById(id).classList.add("open");document.body.style.overflow="hidden"}
+function cm(id){document.getElementById(id).classList.remove("open");document.body.style.overflow=""}
+document.querySelectorAll(".modal-bg").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)cm(b.id)}));
+
+// ── PREVIEW PHOTO ─────────────────────────────────
+function prevPhoto(url, imgId) {
+  const img = document.getElementById(imgId);
+  if (!img) return;
+  if (url) { img.src = url; img.classList.add("show"); }
+  else img.classList.remove("show");
+}
+
+// ── TOAST ─────────────────────────────────────────
+let tt;
+function toast(msg,err=false){
+  const t=document.getElementById("toast");
+  t.textContent=(err?"⚠️ ":"✅ ")+msg;
+  t.className="toast show"+(err?" err":"");
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AIESEC in Suez — Experience Suez</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Cinzel:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <!-- Preload hero images -->
+  <link rel="preload" as="image" href="figma-assets/hero/bg-scene.jpg"/>
+  <link rel="preload" as="image" href="figma-assets/hero/ship.png"/>
+  <link rel="preload" as="image" href="figma-assets/hero/lion.png"/>
+
+  <style>
+/* ══════════════════════════════════════════
+   BASE
+══════════════════════════════════════════ */
+:root{
+  --red:#E8401C; --igv:#F85A40; --igte:#F48924;
+  --blue:#1A4FD8; --navy:#06090f; --card:#0d1522;
+  --line:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;border:none;background:none}
+img{display:block}
+p{line-height:1.7}
+.wrap{width:min(1220px,calc(100% - 48px));margin-inline:auto}
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  height:72px;padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .3s,backdrop-filter .3s;
+}
+.nav.stuck{
+  background:rgba(6,9,15,.93);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--line);
+}
+/* AIESEC logo always white */
+.nav-logo img{height:42px;width:auto;filter:brightness(0) invert(1);display:block}
+.nav-links{display:flex;gap:2px}
+.nav-links a{
+  font-size:13px;font-weight:500;color:rgba(255,255,255,.7);
+  padding:7px 11px;border-radius:8px;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.nav-links a:hover,.nav-links a.on{background:rgba(232,64,28,.18);color:#fff}
+.nav-right{display:flex;align-items:center;gap:12px}
+/* Tafraa silver */
+.tafraa{height:30px;width:auto;filter:grayscale(1) brightness(2);opacity:.55;transition:opacity .2s}
+.tafraa:hover{opacity:1}
+.nav-cta{
+  background:var(--red);color:#fff;border-radius:999px;
+  font-size:13px;font-weight:700;padding:0 20px;height:36px;
+  display:flex;align-items:center;gap:6px;
+  box-shadow:0 4px 16px rgba(232,64,28,.38);
+  transition:background .18s,transform .15s;
+}
+.nav-cta:hover{background:#c73010;transform:translateY(-2px)}
+.burger{display:none;flex-direction:column;gap:5px;padding:5px}
+.burger span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:transform .25s,opacity .25s}
+.burger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mob-nav{
+  display:none;flex-direction:column;gap:4px;
+  position:fixed;top:72px;left:0;right:0;z-index:899;
+  padding:14px 24px 20px;
+  background:rgba(6,9,15,.97);
+  border-bottom:1px solid var(--line);
+}
+.mob-nav.open{display:flex}
+.mob-nav a{font-size:15px;color:rgba(255,255,255,.8);padding:10px 12px;border-radius:10px;transition:background .15s}
+.mob-nav a:hover{background:rgba(232,64,28,.12);color:#fff}
+.mob-cta{margin-top:8px;background:var(--red);color:#fff!important;border-radius:12px;text-align:center;padding:12px!important;font-weight:700}
+
+/* ══════════════════════════════════════════
+   HERO — PARALLAX LAYERS
+   Exact same structure as where it all begins:
+   section overflow:hidden, img tags absolute,
+   JS moves each with translateY at diff speeds
+══════════════════════════════════════════ */
+#hero{
+  position:relative;
+  width:100%;height:100vh;min-height:640px;
+  overflow:hidden;
+  display:flex;align-items:flex-end;
+}
+/* every layer */
+#hero .pl{
+  position:absolute;pointer-events:none;
+  will-change:transform;
+}
+/* BG — full bleed, slowest */
+#pl-bg{
+  top:0;left:0;width:100%;height:115%;
+  object-fit:cover;object-position:center 30%;
+  z-index:1;
+}
+/* torn paper top */
+#pl-torn-top{top:0;left:0;width:100%;z-index:2;opacity:.9}
+/* torn side right */
+#pl-torn-side{top:15%;right:0;height:70%;width:auto;z-index:2;opacity:.7}
+/* SHIP — left, like pyramidsOne */
+#pl-ship{
+  bottom:-3%;left:-1%;
+  width:54%;max-width:700px;
+  z-index:3;
+}
+/* LION — right front, like pyramidsTwo */
+#pl-lion{
+  bottom:-3%;right:-1%;
+  width:46%;max-width:620px;
+  z-index:4;
+}
+/* torn bottom */
+#pl-torn-bottom{
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:55%;z-index:5;opacity:.6;
+}
+/* gradient */
+#hero-grad{
+  position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:
+    linear-gradient(to top,
+      rgba(6,9,15,1) 0%,
+      rgba(6,9,15,.78) 20%,
+      rgba(6,9,15,.38) 46%,
+      rgba(6,9,15,.1) 66%,
+      transparent 100%),
+    linear-gradient(100deg,
+      rgba(6,9,15,.7) 0%,
+      rgba(6,9,15,.2) 42%,
+      transparent 68%);
+}
+/* hero text */
+#hero-text{
+  position:relative;z-index:7;
+  padding:0 60px 84px;width:100%;
+  animation:hIn .85s ease .05s both;
+}
+@keyframes hIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.75);padding:7px 18px;margin-bottom:22px;
+}
+.pdot{
+  width:7px;height:7px;border-radius:50%;background:#4ade80;flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(74,222,128,.25);animation:pd 2s infinite;
+}
+@keyframes pd{0%,100%{box-shadow:0 0 0 3px rgba(74,222,128,.25)}50%{box-shadow:0 0 0 7px rgba(74,222,128,.07)}}
+.hero-h1{
+  font-family:'Cinzel',serif;
+  font-size:clamp(58px,9.5vw,134px);
+  font-weight:900;letter-spacing:6px;line-height:.9;
+  color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.55);margin-bottom:6px;
+}
+.hero-h1 .suez{
+  display:block;font-family:'Permanent Marker',cursive;
+  font-size:.82em;color:var(--red);letter-spacing:2px;
+  text-shadow:0 0 60px rgba(232,64,28,.65),0 3px 18px rgba(0,0,0,.4);
+}
+.hero-sub{max-width:500px;font-size:16px;color:rgba(255,255,255,.7);line-height:1.75;margin:20px 0 32px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:14px}
+.btn-main{
+  background:var(--red);color:#fff;border-radius:999px;
+  font-size:14px;font-weight:700;padding:0 32px;height:54px;
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 6px 24px rgba(232,64,28,.45);
+  transition:background .18s,transform .15s,box-shadow .18s;
+}
+.btn-main:hover{background:#c73010;transform:translateY(-3px);box-shadow:0 10px 32px rgba(232,64,28,.6)}
+.btn-sec{
+  background:rgba(255,255,255,.1);color:#fff;
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;
+  font-size:14px;font-weight:500;padding:0 32px;height:54px;
+  display:inline-flex;align-items:center;gap:8px;
+  backdrop-filter:blur(8px);transition:background .18s,transform .15s;
+}
+.btn-sec:hover{background:rgba(255,255,255,.18);transform:translateY(-3px)}
+.scroll-cue{
+  position:absolute;bottom:26px;right:48px;z-index:7;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:rgba(255,255,255,.3);font-size:9px;letter-spacing:3px;text-transform:uppercase;
+}
+.scline{width:1px;height:44px;background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent);animation:sc 2s ease-in-out infinite}
+@keyframes sc{0%,100%{opacity:0;transform:scaleY(0);transform-origin:top}60%{opacity:1;transform:scaleY(1)}}
+
+/* ══════════════════════════════════════════
+   CITY NAMES
+══════════════════════════════════════════ */
+.city-sec{
+  background:var(--navy);padding:88px 0 72px;
+  overflow:hidden;position:relative;
+}
+.city-sec::before,.city-sec::after{
+  content:'';position:absolute;top:0;bottom:0;width:140px;z-index:2;pointer-events:none;
+}
+.city-sec::before{left:0;background:linear-gradient(to right,var(--navy),transparent)}
+.city-sec::after{right:0;background:linear-gradient(to left,var(--navy),transparent)}
+.city-intro{text-align:center;padding:0 48px;margin-bottom:52px}
+.city-intro h2{
+  font-family:'Cinzel',serif;
+  font-size:clamp(30px,5vw,56px);
+  font-weight:900;letter-spacing:5px;text-transform:uppercase;color:#fff;line-height:1.05;
+}
+.city-intro h2 .red{color:var(--red);font-family:'Permanent Marker',cursive;font-size:1.05em}
+.city-intro p{margin:18px auto 0;max-width:700px;font-size:15px;color:var(--muted);line-height:1.8}
+.city-row{overflow:hidden;margin-bottom:12px}
+.city-inner{display:inline-block;white-space:nowrap;font-family:'Cinzel',serif;letter-spacing:5px}
+.city-row:nth-child(1) .city-inner{font-size:clamp(14px,1.9vw,21px);color:rgba(255,255,255,.18);animation:cleft 40s linear infinite}
+.city-row:nth-child(2) .city-inner{font-size:clamp(12px,1.6vw,18px);color:rgba(232,64,28,.42);animation:cright 50s linear infinite}
+.city-row:nth-child(3) .city-inner{font-size:clamp(10px,1.3vw,15px);color:rgba(255,255,255,.1);animation:cleft 64s linear infinite}
+@keyframes cleft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes cright{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+
+/* ══════════════════════════════════════════
+   MARQUEE
+══════════════════════════════════════════ */
+.marquee{background:var(--red);overflow:hidden;padding:13px 0}
+.mq-inner{display:inline-flex;align-items:center;white-space:nowrap;animation:mqr 22s linear infinite}
+.mq-inner span{font-family:'Bebas Neue';font-size:15px;letter-spacing:4px;color:rgba(255,255,255,.9);padding:0 22px}
+.mq-inner .s{color:rgba(255,255,255,.35);font-size:12px;padding:0 2px}
+@keyframes mqr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══════════════════════════════════════════
+   SECTIONS SHARED
+══════════════════════════════════════════ */
+.sec-head{text-align:center;margin-bottom:62px}
+.eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.sec-head h2{font-family:'Cinzel',serif;font-size:clamp(28px,4vw,48px);font-weight:700;letter-spacing:2px;color:#fff}
+.sec-head h2 em{color:var(--red);font-style:italic}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease var(--d,0s),transform .7s ease var(--d,0s)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* ══════════════════════════════════════════
+   PROGRAMS
+══════════════════════════════════════════ */
+.programs{padding:100px 0 90px;background:var(--navy)}
+.prog-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.prog-card{
+  position:relative;border-radius:32px;overflow:hidden;
+  aspect-ratio:3/4;display:flex;align-items:flex-end;
+  border:1px solid var(--line);
+  transition:transform .35s,box-shadow .35s;
+}
+.prog-card:hover{transform:translateY(-10px);box-shadow:0 32px 72px rgba(0,0,0,.6)}
+.prog-card>.prog-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s}
+.prog-card:hover>.prog-img{transform:scale(1.07)}
+.prog-grad{position:absolute;inset:0;z-index:1}
+.prog-card.igv  .prog-grad{background:linear-gradient(to top,rgba(248,90,64,.92) 0%,rgba(248,90,64,.35) 32%,rgba(6,9,15,.15) 60%,transparent 82%)}
+.prog-card.igte .prog-grad{background:linear-gradient(to top,rgba(244,137,36,.92) 0%,rgba(244,137,36,.35) 32%,rgba(6,9,15,.15) 60%,transparent 82%)}
+.prog-body{position:relative;z-index:2;padding:36px;width:100%;display:flex;flex-direction:column;gap:12px}
+.prog-tag{align-self:flex-start;font-family:'Bebas Neue';font-size:13px;letter-spacing:3px;padding:4px 16px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(6px)}
+.prog-body h3{font-family:'Cinzel',serif;font-size:clamp(28px,3.5vw,44px);font-weight:900;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4);line-height:1}
+.prog-body p{font-size:14px;color:rgba(255,255,255,.82);line-height:1.65;max-width:320px}
+.prog-facts{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.prog-facts li{font-size:13px;color:rgba(255,255,255,.85);font-weight:500}
+.prog-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#fff;margin-top:6px;transition:gap .2s;align-self:flex-start}
+.prog-link:hover{gap:14px}
+
+/* ══════════════════════════════════════════
+   STEPS
+══════════════════════════════════════════ */
+.steps{padding:100px 0;background:#040910}
+.steps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px;display:flex;flex-direction:column;gap:11px;transition:transform .25s,box-shadow .25s}
+.step:hover{transform:translateY(-7px);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.step-n{font-family:'Bebas Neue';font-size:56px;line-height:1;color:rgba(232,64,28,.18)}
+.step strong{font-family:'Cinzel',serif;font-size:15px;color:#fff}
+.step p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ══════════════════════════════════════════
+   ACCOMMODATION — admin controlled
+══════════════════════════════════════════ */
+.accom{padding:100px 0;background:var(--navy)}
+.accom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.accom-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:38px 28px;display:flex;flex-direction:column;gap:14px;transition:transform .25s,box-shadow .25s}
+.accom-card:hover{transform:translateY(-6px);box-shadow:0 16px 44px rgba(0,0,0,.45)}
+.accom-icon{font-size:36px}
+.accom-card h3{font-family:'Cinzel',serif;font-size:21px;color:#fff}
+.accom-card p{font-size:14px;color:var(--muted);line-height:1.7}
+.accom-price{display:inline-block;margin-top:4px;background:rgba(232,64,28,.15);color:var(--red);font-size:13px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid rgba(232,64,28,.25)}
+.accom-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px;border:2px dashed var(--line);border-radius:20px}
+
+/* ══════════════════════════════════════════
+   ATTRACTION / TESTIMONIALS — admin controlled
+══════════════════════════════════════════ */
+.attraction{padding:100px 0;background:#040910}
+.testi-wrap{display:grid;grid-template-columns:360px 1fr;background:var(--card);border:1px solid var(--line);border-radius:36px;overflow:hidden;min-height:440px;margin-bottom:56px}
+.testi-img{position:relative;overflow:hidden}
+.testi-img img{width:100%;height:100%;object-fit:cover}
+.testi-pill-lbl{position:absolute;bottom:16px;left:16px;background:var(--red);color:#fff;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 13px;border-radius:999px}
+.testi-body{padding:52px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.stars{color:#FBBF24;font-size:17px;letter-spacing:4px}
+.testi-q{font-family:'Cinzel',serif;font-style:italic;font-size:clamp(17px,2.2vw,25px);color:#fff;line-height:1.55}
+.testi-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.testi-foot strong{color:#fff;font-size:15px;display:block}
+.testi-foot span{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.testi-ctrl{display:flex;align-items:center;gap:10px}
+.testi-ctrl button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;transition:background .18s}
+.testi-ctrl button:hover{background:var(--red);border-color:var(--red)}
+#t-dots{display:flex;gap:6px}
+.tdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;border:none;padding:0;min-height:auto;transition:background .2s,transform .2s}
+.tdot.on{background:var(--red);transform:scale(1.35)}
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.g-item{border-radius:18px;overflow:hidden;aspect-ratio:4/3;position:relative}
+.g-item img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.g-item:hover img{transform:scale(1.07)}
+.g-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:12px;padding:22px 12px 10px}
+
+/* ══════════════════════════════════════════
+   RnS TEAM
+══════════════════════════════════════════ */
+.rns-sec{position:relative;padding:100px 0;overflow:hidden}
+.rns-bg{position:absolute;inset:0}
+.rns-bg img{width:100%;height:100%;object-fit:cover;filter:saturate(.18) brightness(.22)}
+.rns-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,9,15,.97),rgba(26,79,216,.28) 55%,rgba(232,64,28,.14))}
+.rns-inner{position:relative;z-index:2}
+.rns-head{display:flex;align-items:center;gap:36px;margin-bottom:44px}
+.gots-img{width:150px;height:150px;object-fit:cover;border-radius:22px;border:2px solid rgba(255,255,255,.1);flex-shrink:0}
+.rns-head h2{font-family:'Cinzel',serif;font-size:clamp(28px,4vw,52px);font-weight:700;color:#fff;margin-bottom:8px}
+.rns-head h2 em{color:var(--red);font-style:italic}
+.rns-head p{font-size:15px;color:rgba(255,255,255,.52);max-width:480px;line-height:1.65}
+.rns-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.rtab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);border-radius:999px;font-size:13px;font-weight:500;padding:7px 17px;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.rtab:hover{background:rgba(255,255,255,.12);color:#fff}
+.rtab.on{background:var(--red);border-color:var(--red);color:#fff}
+.rns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.rns-empty{grid-column:1/-1;min-height:150px;border:2px dashed rgba(255,255,255,.1);border-radius:18px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.28);font-size:14px;text-align:center;padding:28px}
+.rns-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;backdrop-filter:blur(6px);transition:background .2s,transform .25s}
+.rns-card:hover{background:rgba(255,255,255,.1);transform:translateY(-5px)}
+.rns-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.15)}
+.rns-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--red));display:grid;place-items:center;font-family:'Bebas Neue';font-size:34px;color:#fff}
+.rns-card h4{font-size:14px;font-weight:600;color:#fff}
+.rlabel{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.rl-rns_coach    {background:rgba(251,191,36,.18);color:#FBBF24}
+.rl-cxp          {background:rgba(26,79,216,.22);color:#93C5FD}
+.rl-accommodation{background:rgba(34,197,94,.18);color:#86EFAC}
+.rl-pickup       {background:rgba(168,85,247,.18);color:#D8B4FE}
+.rl-outings      {background:rgba(232,64,28,.22);color:#FCA5A5}
+.rns-fact{font-size:11px;color:rgba(255,255,255,.38)}
+
+/* ══════════════════════════════════════════
+   CONTACT — admin controlled (photo + info)
+══════════════════════════════════════════ */
+.contact{padding:100px 0;background:var(--navy)}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.c-card{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.c-card:hover{transform:translateY(-6px);box-shadow:0 16px 44px rgba(0,0,0,.45)}
+.c-photo{width:100%;height:200px;object-fit:cover;object-position:top}
+.c-photo-placeholder{width:100%;height:200px;background:linear-gradient(135deg,var(--blue),var(--red));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:64px;color:#fff}
+.c-body{padding:24px}
+.c-body h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.c-body .c-role{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
+.c-body a{font-size:13px;color:#3B82F6;font-weight:500;display:block;margin-top:4px;transition:color .15s}
+.c-body a:hover{color:var(--red)}
+
+/* ══════════════════════════════════════════
+   WHATSAPP FLOATING BTN
+══════════════════════════════════════════ */
+.wa-btn{
+  position:fixed;bottom:28px;left:28px;z-index:800;
+  width:52px;height:52px;border-radius:50%;
+  background:#25D366;
+  display:grid;place-items:center;
+  box-shadow:0 4px 20px rgba(37,211,102,.4);
+  transition:transform .2s,box-shadow .2s;
+}
+.wa-btn:hover{transform:scale(1.12);box-shadow:0 8px 28px rgba(37,211,102,.55)}
+.wa-btn svg{width:26px;height:26px;fill:#fff}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+.footer{background:#020609;border-top:1px solid var(--line);padding:52px 0 36px;position:relative}
+.foot-inner{width:min(1220px,calc(100% - 48px));margin-inline:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.foot-logo{height:42px;width:auto;filter:brightness(0) invert(1)}
+.foot-inner p{font-size:13px;color:rgba(255,255,255,.28)}
+.foot-inner a{font-size:13px;color:rgba(255,255,255,.4);transition:color .2s}
+.foot-inner a:hover{color:var(--red)}
+.to-top{position:absolute;right:32px;bottom:32px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;color:#fff;font-size:16px;transition:background .2s}
+.to-top:hover{background:var(--red);border-color:var(--red)}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:1024px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .nav-cta{display:none}
+  .prog-grid{grid-template-columns:1fr}
+  .prog-card{aspect-ratio:16/9}
+  .steps-grid{grid-template-columns:repeat(3,1fr)}
+  .accom-grid{grid-template-columns:1fr 1fr}
+  .testi-wrap{grid-template-columns:1fr}
+  .testi-img{height:270px}
+  .contact-grid{grid-template-columns:1fr 1fr}
+  .rns-head{flex-direction:column;align-items:flex-start;gap:18px}
+  #hero-text{padding:0 32px 72px}
+  #pl-ship{width:60%}
+  #pl-lion{width:52%}
+}
+@media(max-width:640px){
+  .nav{padding:0 20px}
+  .hero-h1{font-size:clamp(44px,12vw,72px)}
+  #hero-text{padding:0 20px 60px}
+  .city-intro{padding:0 20px}
+  .hero-btns{flex-direction:column}
+  .btn-main,.btn-sec{width:100%;justify-content:center}
+  .steps-grid{grid-template-columns:1fr 1fr}
+  .accom-grid{grid-column:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .testi-body{padding:28px}
+  .foot-inner{flex-direction:column;align-items:flex-start}
+  .to-top{right:20px;bottom:20px}
+  #pl-ship{width:72%}
+  #pl-lion{width:62%}
+  #pl-torn-top{display:none}
+  .scroll-cue{display:none}
+  .rns-tabs{gap:6px}
+  .rtab{font-size:11px;padding:6px 12px}
+}
+@media(max-width:420px){
+  .steps-grid{grid-template-columns:1fr}
+  .accom-grid{grid-template-columns:1fr}
+}
+  </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="nav" id="nav">
+  <a class="nav-logo" href="#"><img src="figma-assets/aiesec-suez-logo.png" alt="AIESEC in Suez"/></a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#programs">Programs</a>
+    <a href="opps.html">Opportunities</a>
+    <a href="#steps">How It Works</a>
+    <a href="#accommodation">Accommodation</a>
+    <a href="#attraction">Attraction</a>
+    <a href="#rns">RnS Team</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-right">
+    <img class="tafraa" src="figma-assets/tafraa-logo.png" alt="Tafraa"/>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+    <a class="nav-cta" href="opps.html">Apply Now →</a>
+  </div>
+</nav>
+<div class="mob-nav" id="mob-nav">
+  <a href="#about">About</a>
+  <a href="#programs">Programs</a>
+  <a href="opps.html">Opportunities</a>
+  <a href="#steps">How It Works</a>
+  <a href="#accommodation">Accommodation</a>
+  <a href="#attraction">Attraction</a>
+  <a href="#rns">RnS Team</a>
+  <a href="#contact">Contact</a>
+  <a href="opps.html" class="mob-cta">Apply Now →</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <img class="pl" id="pl-bg"         src="figma-assets/hero/bg-scene.jpg"   alt="" fetchpriority="high"/>
+  <img class="pl" id="pl-torn-top"   src="figma-assets/hero/torn-top.png"   alt="" fetchpriority="high"/>
+  <img class="pl" id="pl-torn-side"  src="figma-assets/hero/torn-side.png"  alt=""/>
+  <img class="pl" id="pl-ship"       src="figma-assets/hero/ship.png"       alt="Suez ship" fetchpriority="high"/>
+  <img class="pl" id="pl-lion"       src="figma-assets/hero/lion.png"       alt="Suez lion" fetchpriority="high"/>
+  <img class="pl" id="pl-torn-bottom"src="figma-assets/hero/torn-bottom.png"alt=""/>
+  <div id="hero-grad"></div>
+  <div id="hero-text">
+    <div class="hero-pill"><span class="pdot"></span>RnS Team 26.1 &nbsp;·&nbsp; AIESEC in Suez &nbsp;·&nbsp; Guardians of the Sea</div>
+    <h1 class="hero-h1">EXPERIENCE<span class="suez">Suez.</span></h1>
+    <p class="hero-sub">Join exchange experiences across the Gateway to the World. Build your skills, sail through cultures, and create real impact.</p>
+    <div class="hero-btns">
+      <a class="btn-main" href="opps.html">Explore Opportunities →</a>
+      <a class="btn-sec"  href="#programs">▶ Our Programs</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scline"></div></div>
+</section>
+
+<!-- ══ CITY NAMES ══ -->
+<section class="city-sec" id="about">
+  <div class="city-intro">
+    <h2>EXPERIENCE <span class="red">Suez.</span></h2>
+    <p>Suez is the "Gateway to the World" — where the Red Sea meets the Mediterranean, where East meets West, and where your global exchange truly begins.</p>
+  </div>
+  <div class="city-row"><div class="city-inner">Suez &nbsp;·&nbsp; السويس &nbsp;·&nbsp; Port Tawfiq &nbsp;·&nbsp; القناة &nbsp;·&nbsp; Suez Canal &nbsp;·&nbsp; بورتوفيق &nbsp;·&nbsp; Gateway &nbsp;·&nbsp; Canale di Suez &nbsp;·&nbsp; スエズ &nbsp;·&nbsp; 苏伊士 &nbsp;·&nbsp; Canal de Suez &nbsp;·&nbsp; سوئز &nbsp;·&nbsp; Суэц &nbsp;·&nbsp; 수에즈 &nbsp;·&nbsp; Σουέζ &nbsp;·&nbsp; सुएज़ &nbsp;·&nbsp; Suez &nbsp;·&nbsp; السويس &nbsp;·&nbsp; Port Tawfiq &nbsp;·&nbsp; القناة &nbsp;·&nbsp; Suez Canal &nbsp;·&nbsp; بورتوفيق &nbsp;·&nbsp; Gateway &nbsp;·&nbsp; Canale di Suez &nbsp;·&nbsp; スエズ &nbsp;·&nbsp; 苏伊士 &nbsp;·&nbsp; Canal de Suez &nbsp;·&nbsp; سوئز &nbsp;·&nbsp; Суэц &nbsp;·&nbsp; 수에즈 &nbsp;·&nbsp; Σουέζ &nbsp;·&nbsp; सुएज़ &nbsp;·&nbsp;</div></div>
+  <div class="city-row"><div class="city-inner">ICX Suez &nbsp;·&nbsp; Guardians of the Sea &nbsp;·&nbsp; AIESEC in Suez &nbsp;·&nbsp; Global Exchange &nbsp;·&nbsp; Make an Impact &nbsp;·&nbsp; RnS Team 26.1 &nbsp;·&nbsp; Gateway to the World &nbsp;·&nbsp; Canal City &nbsp;·&nbsp; الحياة في السويس &nbsp;·&nbsp; ICX Suez &nbsp;·&nbsp; Guardians of the Sea &nbsp;·&nbsp; AIESEC in Suez &nbsp;·&nbsp; Global Exchange &nbsp;·&nbsp; Make an Impact &nbsp;·&nbsp; RnS Team 26.1 &nbsp;·&nbsp; Gateway to the World &nbsp;·&nbsp; Canal City &nbsp;·&nbsp; الحياة في السويس &nbsp;·&nbsp;</div></div>
+  <div class="city-row"><div class="city-inner">السويس &nbsp;·&nbsp; Σουέζ &nbsp;·&nbsp; Суэц &nbsp;·&nbsp; स्वेज &nbsp;·&nbsp; سوئز &nbsp;·&nbsp; সুয়েজ &nbsp;·&nbsp; 수에즈 &nbsp;·&nbsp; สุเอซ &nbsp;·&nbsp; Sueze &nbsp;·&nbsp; Szuez &nbsp;·&nbsp; Sueza &nbsp;·&nbsp; سويس &nbsp;·&nbsp; Suece &nbsp;·&nbsp; السويس &nbsp;·&nbsp; Σουέζ &nbsp;·&nbsp; Суэц &nbsp;·&nbsp; स्वेज &nbsp;·&nbsp; سوئز &nbsp;·&nbsp; সুয়েজ &nbsp;·&nbsp; 수에즈 &nbsp;·&nbsp; สุเอซ &nbsp;·&nbsp; Sueze &nbsp;·&nbsp; Szuez &nbsp;·&nbsp; Sueza &nbsp;·&nbsp; سويس &nbsp;·&nbsp;</div></div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee"><div class="mq-inner">
+  <span>Global Volunteer</span><span class="s">⚓</span><span>Global Teaching</span><span class="s">✦</span><span>ICX Suez</span><span class="s">⚓</span><span>Guardians of the Sea</span><span class="s">✦</span><span>Make an Impact</span><span class="s">⚓</span><span>AIESEC in Suez</span><span class="s">✦</span><span>RnS Team 26.1</span><span class="s">⚓</span><span>Gateway to the World</span><span class="s">✦</span>
+  <span>Global Volunteer</span><span class="s">⚓</span><span>Global Teaching</span><span class="s">✦</span><span>ICX Suez</span><span class="s">⚓</span><span>Guardians of the Sea</span><span class="s">✦</span><span>Make an Impact</span><span class="s">⚓</span><span>AIESEC in Suez</span><span class="s">✦</span><span>RnS Team 26.1</span><span class="s">⚓</span><span>Gateway to the World</span><span class="s">✦</span>
+</div></div>
+
+<!-- ══ PROGRAMS ══ -->
+<section class="programs" id="programs">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Choose Your Path</span><h2>OUR <em>PROGRAMS</em></h2></div>
+    <div class="prog-grid">
+      <article class="prog-card igv reveal">
+        <img class="prog-img" src="figma-assets/volunteer.png" alt="iGV" loading="lazy"/>
+        <div class="prog-grad"></div>
+        <div class="prog-body">
+          <span class="prog-tag">iGV</span>
+          <h3>Global Volunteer</h3>
+          <p>Drive social impact through community-based projects across Suez. Connect with locals and leave a real mark.</p>
+          <ul class="prog-facts"><li>🗓 4–8 weeks</li><li>🌍 Social Impact Projects</li><li>🏠 Accommodation Provided</li></ul>
+          <a class="prog-link" href="opps.html?type=igv">View iGV Opportunities →</a>
+        </div>
+      </article>
+      <article class="prog-card igte reveal" style="--d:.15s">
+        <img class="prog-img" src="figma-assets/teaching.png" alt="iGTE" loading="lazy"/>
+        <div class="prog-grad"></div>
+        <div class="prog-body">
+          <span class="prog-tag">iGTE</span>
+          <h3>Global Teaching</h3>
+          <p>Teach languages and culture, inspire students, and gain real professional experience — with a salary.</p>
+          <ul class="prog-facts"><li>🗓 6–8 weeks</li><li>📚 Teaching + Talent Programs</li><li>💰 Salary Available</li></ul>
+          <a class="prog-link" href="opps.html?type=igte">View iGTE Opportunities →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEPS ══ -->
+<section class="steps" id="steps">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">How It Works</span><h2>Your journey in <em>5 steps</em></h2></div>
+    <div class="steps-grid">
+      <div class="step reveal" style="--d:0s">  <span class="step-n">01</span><strong>Apply</strong>       <p>Submit your profile — no experience needed.</p></div>
+      <div class="step reveal" style="--d:.1s"> <span class="step-n">02</span><strong>Interview</strong>   <p>A short chat with our local team in Suez.</p></div>
+      <div class="step reveal" style="--d:.2s"> <span class="step-n">03</span><strong>Get Accepted</strong><p>Match with the right project for your skills.</p></div>
+      <div class="step reveal" style="--d:.3s"> <span class="step-n">04</span><strong>Get Approved</strong><p>Sign the contract and prepare to travel.</p></div>
+      <div class="step reveal" style="--d:.4s"> <span class="step-n">05</span><strong>Visa & Impact</strong><p>Travel to Suez and start creating real change.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ACCOMMODATION — admin controlled ══ -->
+<section class="accom" id="accommodation">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Accommodation & Cost</span><h2>We've got you <em>covered</em></h2></div>
+    <div class="accom-grid" id="accom-grid">
+      <!-- Rendered by JS from admin data -->
+    </div>
+  </div>
+</section>
+
+<!-- ══ ATTRACTION — admin controlled ══ -->
+<section class="attraction" id="attraction">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Attraction</span><h2>Stories from our <em>Champions</em></h2></div>
+    <div class="testi-wrap reveal" id="testi-wrap">
+      <div class="testi-img"><img src="figma-assets/testimonial.png" alt="" id="t-img" loading="lazy"/><div class="testi-pill-lbl" id="t-badge">GT · 2024</div></div>
+      <div class="testi-body">
+        <span class="eyebrow">Voices of our Champions</span>
+        <div class="stars">★★★★★</div>
+        <p class="testi-q" id="t-quote">"This experience changed how I see the world and myself. I grew, learned, and built connections that will last forever."</p>
+        <div class="testi-foot">
+          <div><strong id="t-name">Eda Yılmaz</strong><span id="t-role">Global Teacher · Türkiye</span></div>
+          <div class="testi-ctrl"><button id="t-prev">‹</button><div id="t-dots"></div><button id="t-next">›</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ══ RnS TEAM ══ -->
+<section class="rns-sec" id="rns">
+  <div class="rns-bg"><img src="figma-assets/icx-artwork.jpg" alt="" loading="lazy"/><div class="rns-overlay"></div></div>
+  <div class="wrap rns-inner">
+    <div class="rns-head reveal">
+      <img class="gots-img" src="figma-assets/gots-logo.jpg" alt="GOTS" loading="lazy"/>
+      <div>
+        <span class="eyebrow" style="color:rgba(255,255,255,.32);display:block;margin-bottom:8px">RnS Team 26.1</span>
+        <h2>Guardians of the <em>Sea</em></h2>
+        <p>Our Reception & Support team — your guides, hosts, and friends from the moment you land in Suez.</p>
+      </div>
+    </div>
+    <div class="rns-tabs reveal">
+      <button class="rtab on" data-r="all">All</button>
+      <button class="rtab" data-r="rns_coach">RnS Coach</button>
+      <button class="rtab" data-r="cxp">CXP</button>
+      <button class="rtab" data-r="accommodation">Accommodation</button>
+      <button class="rtab" data-r="pickup">Pickup & Service</button>
+      <button class="rtab" data-r="outings">Outings & Showcasing</button>
+    </div>
+    <div class="rns-grid" id="rns-grid">
+      <div class="rns-empty" id="rns-empty">Team members will appear once added by the admin.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT — admin controlled with photos ══ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">Get In Touch</span><h2>We're here to help you start your <em>journey</em></h2></div>
+    <div class="contact-grid" id="contact-grid">
+      <!-- Rendered by JS from admin data -->
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHATSAPP ══ -->
+<a class="wa-btn" id="wa-btn" href="https://wa.me/201102608768" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  <div class="foot-inner">
+    <img class="foot-logo" src="figma-assets/aiesec-suez-logo.png" alt="AIESEC in Suez"/>
+    <p>© 2026 AIESEC in Suez &nbsp;·&nbsp; Made by Tito & Pascal</p>
+    <a href="https://instagram.com" target="_blank" rel="noopener">ICX Instagram ↗</a>
+  </div>
+  <a class="to-top" href="#">↑</a>
+</footer>
+
+<script src="opportunities.js"></script>
+<script src="rns.js"></script>
+<script>
+/* ── NAV ── */
+const nav = document.getElementById("nav");
+window.addEventListener("scroll", () => nav.classList.toggle("stuck", window.scrollY > 50), {passive:true});
+
+/* ── ACTIVE NAV ── */
+const navAs = document.querySelectorAll(".nav-links a");
+window.addEventListener("scroll", () => {
+  let cur = "";
+  document.querySelectorAll("section[id], div[id='about']").forEach(s => {
+    if (window.scrollY >= s.offsetTop - 150) cur = s.id;
+  });
+  navAs.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+}, {passive:true});
+
+/* ── BURGER ── */
+const burger = document.getElementById("burger");
+const mobNav = document.getElementById("mob-nav");
+burger.addEventListener("click", () => { burger.classList.toggle("open"); mobNav.classList.toggle("open"); });
+mobNav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { burger.classList.remove("open"); mobNav.classList.remove("open"); }));
+
+/* ── PARALLAX — RAF, GPU only ── */
+const plBg    = document.getElementById("pl-bg");
+const plTornT = document.getElementById("pl-torn-top");
+const plShip  = document.getElementById("pl-ship");
+const plLion  = document.getElementById("pl-lion");
+const plTornB = document.getElementById("pl-torn-bottom");
+const plTornS = document.getElementById("pl-torn-side");
+let raf = false;
+function doParallax() {
+  const y = window.scrollY;
+  if (plBg)    plBg.style.transform    = `translateY(${y * 0.04}px)`;
+  if (plTornT) plTornT.style.transform = `translateY(${y * 0.08}px)`;
+  if (plTornS) plTornS.style.transform = `translateY(${y * 0.06}px)`;
+  if (plShip)  plShip.style.transform  = `translateY(${y * 0.18}px)`;
+  if (plLion)  plLion.style.transform  = `translateY(${y * 0.26}px)`;
+  if (plTornB) plTornB.style.transform = `translateY(${y * 0.10}px)`;
+  raf = false;
+}
+window.addEventListener("scroll", () => { if (!raf) { raf = true; requestAnimationFrame(doParallax); } }, {passive:true});
+doParallax();
+
+/* ── REVEAL ── */
+new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); } }), {threshold:0.08})
+  .observe && document.querySelectorAll(".reveal").forEach(el =>
+    new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){e.target.classList.add("in");} }), {threshold:0.08}).observe(el)
+  );
+
+/* ── ACCOMMODATION from admin ── */
+function renderAccom() {
+  const grid = document.getElementById("accom-grid");
+  if (!grid) return;
+  let data = {};
+  try { const r = localStorage.getItem("icx_accommodation"); if (r) data = JSON.parse(r); } catch(e) {}
+  if (!data.housing && !data.fee_igv && !data.fee_igte) {
+    grid.innerHTML = `
+      <div class="accom-card reveal"><div class="accom-icon">🏠</div><h3>Housing</h3><p>Comfortable, safe accommodation near your project. Details coming soon.</p></div>
+      <div class="accom-card reveal" style="--d:.1s"><div class="accom-icon">💸</div><h3>Program Fees</h3><p>All-inclusive fees covering accommodation, support, and activities. Contact us.</p></div>
+      <div class="accom-card reveal" style="--d:.2s"><div class="accom-icon">🛡</div><h3>24/7 Support</h3><p>Our RnS team covers pickups, outings, and full support throughout your stay.</p></div>`;
+    return;
+  }
+  grid.innerHTML = `
+    ${data.housing ? `<div class="accom-card reveal"><div class="accom-icon">🏠</div><h3>Housing</h3><p>${data.housing}</p></div>` : ""}
+    ${data.fee_igv || data.fee_igte ? `
+      <div class="accom-card reveal" style="--d:.1s">
+        <div class="accom-icon">💸</div><h3>Program Fees</h3>
+        ${data.fee_igv  ? `<p>iGV: <span class="accom-price">${data.fee_igv}</span></p>`  : ""}
+        ${data.fee_igte ? `<p>iGTE: <span class="accom-price">${data.fee_igte}</span></p>` : ""}
+      </div>` : ""}
+    ${data.notes ? `<div class="accom-card reveal" style="--d:.2s"><div class="accom-icon">📋</div><h3>Notes</h3><p>${data.notes}</p></div>` : ""}`;
+  // re-observe new reveals
+  grid.querySelectorAll(".reveal").forEach(el =>
+    new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add("in"); }), {threshold:0.08}).observe(el)
+  );
+}
+renderAccom();
+
+/* ── CONTACT from admin ── */
+function renderContact() {
+  const grid = document.getElementById("contact-grid");
+  if (!grid) return;
+  let contacts = [];
+  try { const r = localStorage.getItem("icx_contacts"); if (r) contacts = JSON.parse(r); } catch(e) {}
+  // fallback to hardcoded
+  if (!contacts.length) {
+    contacts = [
+      { name: "Habiba Ali",    role: "VP iGTE — Global Teaching & Entrepreneurship", phone: "+201102608768", photo: "" },
+      { name: "Mohammed Tamer",role: "VP Finance & Legality",                         phone: "+201114425104", photo: "" },
+      { name: "Mayar Halfaya", role: "Local Committee President",                      phone: "+201003875677", photo: "" },
+    ];
+  }
+  grid.innerHTML = contacts.map((c, i) => `
+    <article class="c-card reveal" style="--d:${i*0.1}s">
+      ${c.photo
+        ? `<img class="c-photo" src="${c.photo}" alt="${c.name}" loading="lazy"/>`
+        : `<div class="c-photo-placeholder">${c.name.charAt(0)}</div>`}
+      <div class="c-body">
+        <h3>${c.name}</h3>
+        <p class="c-role">${c.role}</p>
+        ${c.phone ? `<a href="tel:${c.phone.replace(/\s/g,'')}">📞 ${c.phone}</a>` : ""}
+        ${c.email ? `<a href="mailto:${c.email}">✉️ ${c.email}</a>` : ""}
+      </div>
+    </article>`).join("");
+  grid.querySelectorAll(".reveal").forEach(el =>
+    new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add("in"); }), {threshold:0.08}).observe(el)
+  );
+}
+renderContact();
+
+/* ── WHATSAPP — from admin contact #1 ── */
+function setWA() {
+  const btn = document.getElementById("wa-btn");
+  if (!btn) return;
+  try {
+    const r = localStorage.getItem("icx_contacts");
+    if (r) {
+      const c = JSON.parse(r);
+      if (c[0]?.phone) btn.href = `https://wa.me/${c[0].phone.replace(/[^0-9]/g,"")}`;
+    }
+  } catch(e) {}
+}
+setWA();
+
+/* ── TESTIMONIALS from admin ── */
+function getTestimonials() {
+  try {
+    const r = localStorage.getItem("icx_testimonials");
+    if (r) { const d = JSON.parse(r); if (d.length) return d; }
+  } catch(e) {}
+  return [
+    { quote: "This experience changed how I see the world and myself. I grew, learned, and built connections that will last forever.", name: "Eda Yılmaz", role: "Global Teacher · Türkiye", badge: "GT · 2024", img: "" },
+    { quote: "Living in Suez was a dream. The Canal, the people, the culture — I will never forget this city or this incredible team.", name: "Anonymous", role: "Global Volunteer · 2025", badge: "GV · 2025", img: "" },
+  ];
+}
+const TESTI = getTestimonials();
+let ti = 0;
+const tDotsEl = document.getElementById("t-dots");
+if (tDotsEl && TESTI.length > 1) {
+  tDotsEl.innerHTML = TESTI.map((_,i) => `<button class="tdot${i===0?" on":""}" data-i="${i}"></button>`).join("");
+  tDotsEl.querySelectorAll(".tdot").forEach(d => d.addEventListener("click", () => goT(+d.dataset.i)));
+}
+document.getElementById("t-prev")?.addEventListener("click", () => goT((ti-1+TESTI.length)%TESTI.length));
+document.getElementById("t-next")?.addEventListener("click", () => goT((ti+1)%TESTI.length));
+function goT(n) {
+  ti = n; const t = TESTI[ti];
+  document.getElementById("t-quote").textContent = `"${t.quote}"`;
+  document.getElementById("t-name").textContent  = t.name;
+  document.getElementById("t-role").textContent  = t.role;
+  document.getElementById("t-badge").textContent = t.badge;
+  const img = document.getElementById("t-img");
+  if (img) img.src = t.img || "figma-assets/testimonial.png";
+  tDotsEl?.querySelectorAll(".tdot").forEach((d,i) => d.classList.toggle("on", i===ti));
+}
+// Apply first testimonial
+goT(0);
+
+/* ── GALLERY from admin ── */
+(function() {
+  const g = document.getElementById("gallery");
+  if (!g) return;
+  let atts = [];
+  try { atts = getAttractions(); } catch(e) {}
+  if (!atts.length) return;
+  g.innerHTML = atts.map(a =>
+    `<div class="g-item"><img src="${a.url}" alt="${a.caption||''}" loading="lazy"/>${a.caption?`<div class="g-cap">${a.caption}</div>`:""}</div>`
+  ).join("");
+})();
+
+/* ── RnS TEAM ── */
+const RLABELS = {rns_coach:"RnS Coach",cxp:"CXP",accommodation:"Accommodation",pickup:"Pickup & Service",outings:"Outings & Showcasing"};
+function renderRns(filter="all") {
+  const grid = document.getElementById("rns-grid");
+  const empty = document.getElementById("rns-empty");
+  if (!grid) return;
+  let all = [];
+  try { all = getRnsMembers(); } catch(e) {}
+  const list = all.filter(m => filter==="all" || m.role===filter);
+  if (!list.length) { grid.innerHTML = ""; empty && (empty.style.display="flex"); return; }
+  empty && (empty.style.display="none");
+  grid.innerHTML = list.map(m => `
+    <article class="rns-card">
+      ${m.photo ? `<img class="rns-photo" src="${m.photo}" alt="${m.name}" loading="lazy"/>` : `<div class="rns-av">${m.name.charAt(0).toUpperCase()}</div>`}
+      <h4>${m.name}</h4>
+      <span class="rlabel rl-${m.role}">${RLABELS[m.role]||m.role}</span>
+      ${m.facts?`<span class="rns-fact">${m.facts}</span>`:""}
+    </article>`).join("");
+}
+renderRns();
+document.querySelectorAll(".rtab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".rtab").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    renderRns(btn.dataset.r);
+  });
+});
+</script>
+</body>
+</html>
